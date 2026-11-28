@@ -208,6 +208,8 @@
 | Rust (fmt + clippy + test) | ✅ success |
 | Windows MSI build | ✅ success |
 
+التحقق الثاني: بعد دفعة توثيقية متزامنة من مسار العمليات (`c681805`)، نجح تشغيل كامل على الرأس <https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46195473713> — Frontend وRust وWindows MSI كلها success، وشجرة هذه المهمة ضمن ذلك الرأس.
+
 ## 11. الخطوة التالية
 
 عند وصول عقد المصادقة: تسجيل `auth.*` في `src/api/contracts/auth.ts` مع مصدر موثّق، ثم (1) تنفيذ مخزن Windows Credential Manager على حدود `SessionVault`، (2) إضافة مسار دخول حقيقي وتمديد `ModuleKey`، (3) ربط `handleApiFailure` بطبقة الاستعلامات، (4) تفعيل `AUTH_RUNTIME_ENABLED` بعد موافقة CSP. كل ذلك دون تغيير بنية العميل الحالية.
