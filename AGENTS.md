@@ -1,0 +1,62 @@
+# AGENTS.md — Alalamia Desktop
+
+Persistent context for agents working in this repository. Read this before changing code.
+
+## Project
+
+Tauri v2 + Rust + Vue 3 + TypeScript (strict) + Vite 5 + PrimeVue 4 + Tailwind 3 + Pinia + TanStack Vue Query.
+Desktop ERP for `خدمة العملاء العالمية` (`shop.alalamia.desktop`), Arabic RTL, white background.
+Do not upgrade the pinned stack without documented justification and approval.
+
+## Commands
+
+```bash
+npm ci
+npm run typecheck
+npm run test          # Vitest, jsdom
+npx vite build        # must run before any cargo command (tauri-build needs dist/)
+cargo fmt   --manifest-path src-tauri/Cargo.toml --check
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+cargo check --manifest-path src-tauri/Cargo.toml --all-targets
+cargo test  --manifest-path src-tauri/Cargo.toml
+```
+
+Rust/MSI are verified by GitHub Actions (`windows-latest`); this container has no Rust toolchain.
+MSI output: `src-tauri/target/release/bundle/msi/*.msi` (ar-SA + en-US).
+
+## Hard rules (project owner)
+
+- The Alalamia backend is the source of truth. Never create a substitute backend, local operational database, seed data, demo accounts, endpoints, fields or permissions.
+- `src/api/contracts.ts` is intentionally empty (`VERIFIED_CONTRACTS = {}`). Calls without a verified contract must fail with `kind: "contract"` before any network access. Never guess an endpoint.
+- Do not modify Alalamia backend files or the store database. No production writes without explicit approval.
+- `mockTransport` is test-only and must never be wired to production.
+- Never store passwords/tokens insecurely (no `localStorage`, no secrets in Git/`.env`/logs). Logging goes through `src/lib/redaction.ts`.
+- Any real campaign send needs a documented API contract plus separate operational approval.
+
+## Ownership / coordination
+
+- Core Track owns: project scaffold, navigation shell, auth/session/permissions, dashboard, orders, products, customers, and the base API client/contract registry structure.
+- Operations Track owns: conversations, marketing/notifications, reports, settings/devices, security/integrations, release testing.
+- Do not edit files the other track is actively changing. Shared files needing coordination: `src/api/contracts.ts`, `src/api/index.ts`, `src/services/index.ts`, `src/router/index.ts`, `src/router/navigation.ts`, `src/locales/ar.ts`, `src/locales/en.ts`, `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`, `.github/workflows/ci.yml`, `package.json`.
+- Adding a locale key means adding it to BOTH `ar.ts` and `en.ts` (`MessageKey` derives from `ar.ts`).
+- Only flip `availability` from `placeholder` to `available` after the module reads real backend data and its tests pass.
+
+## Current blocking state (as of 2026-11-28, main @ 1cadf53)
+
+- No Alalamia backend API contract (no OpenAPI, no docs, no staging host) exists anywhere accessible.
+- Auth/session, employees/roles, devices, notifications, campaigns, reports APIs are all absent.
+- Orders/products/customers modules are still placeholders.
+- CSP in `src-tauri/tauri.conf.json` blocks external hosts (`connect-src 'self' ipc:`).
+- See `OPERATIONS_ROADMAP.md` (gates, contract request matrix, expected files) and `OPERATIONS_ANALYSIS_REPORT.md` (evidence).
+
+## Architecture map
+
+- API: `src/api/client.ts` (single HTTP entry, timeout/abort/error taxonomy) -> `transport.ts` (fetch) -> `services/*` -> `contracts.ts`.
+- UI: `src/layouts/ErpLayout.vue` wraps `RouterView`; 8 routes in `src/router/index.ts`; sidebar built from `src/router/navigation.ts`.
+- i18n: `src/composables/useI18n.ts`; dictionaries `src/locales/*`; direction derived from locale (`ar` -> rtl).
+- Tests: `tests/unit`, `tests/component`, helpers in `tests/helpers/renderApp.ts`, setup in `tests/setup.ts`.
+- Tauri commands: `src-tauri/src/app.rs` (`app_metadata`), registered in `lib.rs`.
+
+## Reports
+
+Task reports live at repo root: `TASK_N_REPORT.md`. They must state what was actually implemented, files changed, APIs used with sources, test results, what was not done, blockers, commit SHA, and CI status. Never mark an unverified feature complete.
