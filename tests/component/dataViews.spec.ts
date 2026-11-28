@@ -95,6 +95,39 @@ describe('ResourceSection', () => {
   })
 })
 
+describe('ResourceSection accessibility', () => {
+  it('announces non-error states politely and errors assertively', () => {
+    const loading = mount(ResourceSection, {
+      props: { status: 'loading' },
+      global: { plugins: plugins() },
+    })
+    const loadingRegion = loading.get('[data-testid="resource-loading"]')
+    expect(loadingRegion.attributes('role')).toBe('status')
+    expect(loadingRegion.attributes('aria-live')).toBe('polite')
+    expect(loadingRegion.attributes('aria-busy')).toBe('true')
+
+    const blocked = mount(ResourceSection, {
+      props: { status: 'blocked', failure: failure({ kind: 'contract' }) },
+      global: { plugins: plugins() },
+    })
+    expect(blocked.get('[data-testid="resource-blocked"]').attributes('role')).toBe('status')
+
+    const auth = mount(ResourceSection, {
+      props: { status: 'auth', failure: failure({ kind: 'expired', status: 401 }) },
+      global: { plugins: plugins() },
+    })
+    expect(auth.get('[data-testid="resource-auth"]').attributes('aria-live')).toBe('polite')
+
+    const error = mount(ResourceSection, {
+      props: { status: 'error', failure: failure({ kind: 'network', retryable: true }) },
+      global: { plugins: plugins() },
+    })
+    const errorRegion = error.get('[data-testid="resource-error"]')
+    expect(errorRegion.attributes('role')).toBe('alert')
+    expect(errorRegion.attributes('aria-live')).toBe('assertive')
+  })
+})
+
 describe('ToolbarShell', () => {
   it('emits typed input and refresh actions', async () => {
     const wrapper = mount(ToolbarShell, {
@@ -124,6 +157,42 @@ describe('ToolbarShell', () => {
 
     expect(wrapper.get('[data-testid="toolbar-search"]').attributes('disabled')).toBeDefined()
     expect(wrapper.get('[data-testid="toolbar-hint"]').text()).toBe(ar['data.toolbar.searchDisabled'])
+  })
+
+  it('links the disabled reason to the search field for assistive technology', () => {
+    const wrapper = mount(ToolbarShell, {
+      props: {
+        modelValue: '',
+        placeholder: ar['data.toolbar.search'],
+        disabled: true,
+        hint: ar['data.toolbar.searchDisabled'],
+      },
+      global: { plugins: plugins() },
+    })
+
+    const describedBy = wrapper.get('[data-testid="toolbar-search"]').attributes('aria-describedby')
+    expect(describedBy).toBeDefined()
+    expect(wrapper.get('[data-testid="toolbar-hint"]').attributes('id')).toBe(describedBy)
+  })
+
+  it('omits the description link when there is no hint', () => {
+    const wrapper = mount(ToolbarShell, {
+      props: { modelValue: '', placeholder: ar['data.toolbar.search'] },
+      global: { plugins: plugins() },
+    })
+
+    expect(wrapper.get('[data-testid="toolbar-search"]').attributes('aria-describedby')).toBeUndefined()
+  })
+
+  it('marks the refresh action busy while a read is running', () => {
+    const wrapper = mount(ToolbarShell, {
+      props: { modelValue: '', placeholder: ar['data.toolbar.search'], busy: true },
+      global: { plugins: plugins() },
+    })
+
+    const refresh = wrapper.get('[data-testid="toolbar-refresh"]')
+    expect(refresh.attributes('disabled')).toBeDefined()
+    expect(refresh.attributes('aria-busy')).toBe('true')
   })
 })
 

@@ -27,7 +27,14 @@ const failureDetail = computed(() => props.failure?.message ?? '')
 
 <template>
   <div>
-    <div v-if="status === 'loading'" data-testid="resource-loading" aria-busy="true" class="space-y-3">
+    <div
+      v-if="status === 'loading'"
+      data-testid="resource-loading"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      class="space-y-3"
+    >
       <div v-for="row in 3" :key="row" class="h-4 animate-pulse rounded bg-slate-100" />
       <p class="text-xs text-slate-400">{{ t('data.loading') }}</p>
     </div>
@@ -35,6 +42,8 @@ const failureDetail = computed(() => props.failure?.message ?? '')
     <div
       v-else-if="status === 'blocked'"
       data-testid="resource-blocked"
+      role="status"
+      aria-live="polite"
       class="rounded-2xl border border-amber-200 bg-amber-50/60 px-5 py-6"
     >
       <h2 class="text-sm font-semibold text-amber-800">{{ t('data.state.blocked.title') }}</h2>
@@ -44,6 +53,8 @@ const failureDetail = computed(() => props.failure?.message ?? '')
     <div
       v-else-if="status === 'auth'"
       data-testid="resource-auth"
+      role="status"
+      aria-live="polite"
       class="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-6"
     >
       <h2 class="text-sm font-semibold text-slate-800">{{ t('data.state.auth.title') }}</h2>
@@ -53,6 +64,8 @@ const failureDetail = computed(() => props.failure?.message ?? '')
     <div
       v-else-if="status === 'error'"
       data-testid="resource-error"
+      role="alert"
+      aria-live="assertive"
       class="rounded-2xl border border-rose-200 bg-rose-50/60 px-5 py-6"
     >
       <h2 class="text-sm font-semibold text-rose-800">{{ t('data.state.error.title') }}</h2>
