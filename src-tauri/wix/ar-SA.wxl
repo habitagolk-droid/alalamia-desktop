@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization Culture="ar-SA" Codepage="utf-8" xmlns="http://schemas.microsoft.com/wix/2006/localization">
+  <String Id="TauriCodepage">65001</String>
+  <String Id="LaunchApp">تشغيل خدمة العملاء العالمية</String>
+  <String Id="DowngradeErrorMessage">يوجد إصدار أحدث من خدمة العملاء العالمية مثبّت بالفعل.</String>
+  <String Id="PathEnvVarFeature">إضافة مسار تنفيذ خدمة العملاء العالمية إلى متغير البيئة PATH.</String>
+  <String Id="InstallAppFeature">تثبيت خدمة العملاء العالمية.</String>
+</WixLocalization>

@@ -76,7 +76,7 @@ src-tauri\target\release\bundle\msi\<product>.msi
 
 - `targets: ["msi"]`
 - `webviewInstallMode: downloadBootstrapper` (يُنزّل WebView2 إذا لم يكن مثبتاً)
-- WiX languages: `ar-SA`, `en-US`
+- WiX languages: `ar-SA`, `en-US` عبر ملفات `src-tauri/wix/*.wxl` (تُعرّف `Codepage="utf-8"` حتى يقبل WiX الاسم العربي)
 
 التثبيت غير موقّع رقمياً؛ لإصدار إنتاج موقّع يجب إعداد شهادة توقيع خارج المستودع (لا تُخزَّن أي سرية هنا).
 
