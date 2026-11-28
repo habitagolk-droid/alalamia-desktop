@@ -13,6 +13,7 @@ const props = defineProps<{
   failure: ResourceFailure | null
   data: unknown
   emptyDescription: string
+  busy?: boolean
 }>()
 
 const emit = defineEmits<{ refresh: [] }>()
@@ -36,6 +37,7 @@ const rows = computed<readonly unknown[]>(() => (Array.isArray(props.data) ? pro
       v-model="search"
       :placeholder="t('data.toolbar.search')"
       :disabled="dataUnavailable"
+      :busy="busy ?? false"
       :hint="toolbarHint"
       @refresh="emit('refresh')"
     />

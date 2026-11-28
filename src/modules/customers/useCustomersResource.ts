@@ -12,7 +12,7 @@ export function createProductionCustomersReader(): CustomersReader {
 }
 
 export function useCustomersResource(
-  reader: CustomersReader = createProductionCustomersReader(),
+  getReader: () => CustomersReader = createProductionCustomersReader,
 ): ResourceQuery<unknown> {
-  return useListResource(['customers', 'list'], (signal) => reader.list(signal))
+  return useListResource(['customers', 'list'], (signal) => getReader().list(signal))
 }

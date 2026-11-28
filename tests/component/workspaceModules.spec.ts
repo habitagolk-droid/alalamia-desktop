@@ -41,6 +41,32 @@ async function mountModule(component: (typeof MODULES)[number]['component'], rea
   return pinia
 }
 
+describe('cross-module isolation', () => {
+  it('never reuses one module response for another module', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const plugins = () => [createPinia(), [VueQueryPlugin, { queryClient: client }]] as never[]
+
+    const products = mount(ProductsPage, {
+      props: { reader: { list: async () => [{}, {}] } as Reader },
+      global: { plugins: plugins() },
+    })
+    const customers = mount(CustomersPage, {
+      props: { reader: { list: async () => [{}, {}, {}] } as Reader },
+      global: { plugins: plugins() },
+    })
+
+    await vi.waitFor(() =>
+      expect(products.get('[data-testid="resource-ready-count"]').text()).toBe('2'),
+    )
+    await vi.waitFor(() =>
+      expect(customers.get('[data-testid="resource-ready-count"]').text()).toBe('3'),
+    )
+
+    products.unmount()
+    customers.unmount()
+  })
+})
+
 describe.each(MODULES)('$key workspace', (module) => {
   it('blocks without a contract and never touches the network', async () => {
     vi.mocked(globalThis.fetch).mockClear()

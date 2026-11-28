@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import ResourceWorkspace from '@/components/data/ResourceWorkspace.vue'
 import { useI18n } from '@/composables/useI18n'
-import { useProductsResource, type ProductsReader } from './useProductsResource'
+import { createProductionProductsReader, useProductsResource, type ProductsReader } from './useProductsResource'
 
 const props = defineProps<{ reader?: ProductsReader }>()
 
 const { t } = useI18n()
-const { state, refresh } = useProductsResource(props.reader)
+const productionReader = createProductionProductsReader()
+const { state, isFetching, refresh } = useProductsResource(() => props.reader ?? productionReader)
 </script>
 
 <template>
@@ -16,6 +17,7 @@ const { state, refresh } = useProductsResource(props.reader)
     :status="state.status"
     :failure="state.failure"
     :data="state.data"
+    :busy="isFetching && state.status !== 'loading'"
     :empty-description="t('empty.products')"
     @refresh="refresh"
   />

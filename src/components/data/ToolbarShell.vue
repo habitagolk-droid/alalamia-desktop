@@ -6,9 +6,10 @@ withDefaults(
     modelValue: string
     placeholder: string
     disabled?: boolean
+    busy?: boolean
     hint?: string
   }>(),
-  { disabled: false, hint: '' },
+  { disabled: false, busy: false, hint: '' },
 )
 
 const emit = defineEmits<{ 'update:modelValue': [string]; refresh: [] }>()
@@ -33,7 +34,9 @@ const { t } = useI18n()
       <button
         type="button"
         data-testid="toolbar-refresh"
-        class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+        class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-300"
+        :disabled="busy"
+        :aria-busy="busy"
         @click="emit('refresh')"
       >
         {{ t('data.toolbar.refresh') }}

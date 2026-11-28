@@ -11,6 +11,8 @@ import { useConnectionState } from '@/composables/useConnectionState'
 import { useAppMetadataQuery } from '@/queries/appMetadata'
 import { isTauriRuntime } from '@/lib/tauri'
 import { apiEnv } from '@/api'
+import { VERIFIED_CONTRACTS } from '@/api/contracts'
+import { AUTH_RUNTIME_ENABLED } from '@/auth/runtime'
 import { NAVIGATION_GROUPS } from '@/router/navigation'
 
 const { t } = useI18n()
@@ -21,6 +23,11 @@ const { data: metadata, isPending } = useAppMetadataQuery()
 const loadingIdentity = computed(() => inTauri && isPending.value)
 const runtimeLabel = computed(() => (inTauri ? t('runtime.tauri') : t('runtime.browser')))
 const modules = computed(() => NAVIGATION_GROUPS.flatMap((group) => group.items))
+const contractCount = Object.keys(VERIFIED_CONTRACTS).length
+const availableModules = computed(() => modules.value.filter((item) => item.availability === 'available').length)
+const authRuntimeLabel = computed(() =>
+  AUTH_RUNTIME_ENABLED ? t('dashboard.contracts.enabled') : t('dashboard.contracts.disabled'),
+)
 const baseUrlLabel = computed(() =>
   connection.value.hasBaseUrl && apiEnv.baseUrl !== null
     ? apiEnv.baseUrl
@@ -107,6 +114,35 @@ const baseUrlLabel = computed(() =>
 
       <SessionStatusCard />
     </div>
+
+    <Card data-testid="contracts-card">
+      <template #title>
+        <span class="text-base font-semibold">{{ t('dashboard.contracts.title') }}</span>
+      </template>
+      <template #content>
+        <p class="mb-3 text-sm text-slate-500">{{ t('dashboard.contracts.body') }}</p>
+        <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <dt class="text-xs font-medium text-slate-500">{{ t('dashboard.contracts.verified') }}</dt>
+            <dd data-testid="contracts-verified-value" class="mt-1 font-mono text-sm text-slate-900" dir="ltr">
+              {{ contractCount }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium text-slate-500">{{ t('dashboard.contracts.modules') }}</dt>
+            <dd data-testid="contracts-modules-value" class="mt-1 font-mono text-sm text-slate-900" dir="ltr">
+              {{ availableModules }} / {{ modules.length }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium text-slate-500">{{ t('dashboard.contracts.auth') }}</dt>
+            <dd data-testid="contracts-auth-value" class="mt-1 text-sm text-slate-900">
+              {{ authRuntimeLabel }}
+            </dd>
+          </div>
+        </dl>
+      </template>
+    </Card>
 
     <Card data-testid="modules-card">
       <template #title>

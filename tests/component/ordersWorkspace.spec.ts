@@ -77,6 +77,20 @@ describe('orders workspace', () => {
     expect(wrapper?.find('[data-testid="resource-retry"]').exists()).toBe(false)
   })
 
+  it('uses a replaced reader on the next refresh', async () => {
+    const first = vi.fn(async () => [{}])
+    const second = vi.fn(async () => [{}, {}])
+
+    await mountOrders({ list: first })
+    await vi.waitFor(() => expect(wrapper?.get('[data-testid="resource-ready-count"]').text()).toBe('1'))
+
+    await wrapper?.setProps({ reader: { list: second } })
+    await wrapper?.get('[data-testid="toolbar-refresh"]').trigger('click')
+
+    await vi.waitFor(() => expect(wrapper?.get('[data-testid="resource-ready-count"]').text()).toBe('2'))
+    expect(second).toHaveBeenCalled()
+  })
+
   it('shows a non-retryable error state for malformed responses', async () => {
     await mountOrders({
       list: async () => {

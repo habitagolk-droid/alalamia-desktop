@@ -16,7 +16,7 @@ export function createProductionOrdersReader(): OrdersReader {
 }
 
 export function useOrdersResource(
-  reader: OrdersReader = createProductionOrdersReader(),
+  getReader: () => OrdersReader = createProductionOrdersReader,
 ): ResourceQuery<unknown> {
-  return useListResource(['orders', 'list'], (signal) => reader.list(signal))
+  return useListResource(['orders', 'list'], (signal) => getReader().list(signal))
 }

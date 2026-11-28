@@ -8,8 +8,13 @@ import { useResourceQuery, type ResourceQuery } from '@/queries/useResourceQuery
 import type { ResourceState } from '@/resources/types'
 
 function mountResource<T>(
-  fetcher: () => Promise<T>,
-  options: { maxRetries?: number; onAuthFailure?: (status: number) => void } = {},
+  fetcher: (signal?: AbortSignal) => Promise<T>,
+  options: {
+    maxRetries?: number
+    onAuthFailure?: (status: number) => void
+    client?: QueryClient
+    key?: readonly unknown[]
+  } = {},
 ): {
   state: () => ResourceState<T>
   refresh: () => Promise<unknown>
@@ -17,11 +22,12 @@ function mountResource<T>(
   unmount: () => void
 } {
   let resource: ResourceQuery<T> | undefined
+  const key = options.key ?? ['test', 'resource']
 
   const Host = defineComponent({
     setup() {
       resource = useResourceQuery<T>({
-        key: ['test', 'resource'],
+        key,
         fetcher,
         retryDelayMs: 0,
         maxRetries: options.maxRetries ?? 0,
@@ -31,7 +37,7 @@ function mountResource<T>(
     },
   })
 
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const client = options.client ?? new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const wrapper = mount(Host, {
     global: { plugins: [createPinia(), [VueQueryPlugin, { queryClient: client }]] },
   })
@@ -62,7 +68,7 @@ describe('useResourceQuery', () => {
   })
 
   it('stops at the first contract failure and surfaces a blocked state', async () => {
-    const fetcher = vi.fn(async () => {
+    const fetcher = vi.fn(async (_signal?: AbortSignal) => {
       throw new ApiError({ kind: 'contract', message: 'No verified API contract registered for "orders.list".' })
     })
     const resource = mountResource(fetcher, { maxRetries: 3 })
@@ -120,6 +126,53 @@ describe('useResourceQuery', () => {
     // guarantees are: the fetch received a signal, it was aborted, and nothing retried.
     expect(received?.aborted).toBe(true)
     expect(fetcher).toHaveBeenCalledTimes(1)
+    resource.unmount()
+  })
+
+  it('aborts an in-flight read when its scope is disposed', async () => {
+    let received: AbortSignal | undefined
+    const fetcher = vi.fn(
+      (signal?: AbortSignal) => new Promise<unknown>(() => { received = signal }),
+    )
+    const resource = mountResource(fetcher)
+
+    await vi.waitFor(() => expect(received).toBeDefined())
+    resource.unmount()
+
+    await vi.waitFor(() => expect(received?.aborted).toBe(true))
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
+  it('deduplicates concurrent consumers of the same query key', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const fetcher = vi.fn(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      return [{}]
+    })
+
+    const first = mountResource(fetcher, { client, key: ['shared', 'list'] })
+    const second = mountResource(fetcher, { client, key: ['shared', 'list'] })
+
+    await vi.waitFor(() => expect(first.state().status).toBe('ready'))
+    await vi.waitFor(() => expect(second.state().status).toBe('ready'))
+    expect(fetcher).toHaveBeenCalledTimes(1)
+
+    first.unmount()
+    second.unmount()
+  })
+
+  it('never rejects when a refresh fails', async () => {
+    let attempt = 0
+    const fetcher = vi.fn(async () => {
+      attempt += 1
+      if (attempt === 1) return [1]
+      throw new ApiError({ kind: 'parse', message: 'bad payload' })
+    })
+    const resource = mountResource(fetcher)
+
+    await vi.waitFor(() => expect(resource.state().status).toBe('ready'))
+    await expect(resource.refresh()).resolves.toBeUndefined()
+    await vi.waitFor(() => expect(resource.state().status).toBe('error'))
     resource.unmount()
   })
 

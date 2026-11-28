@@ -1,5 +1,5 @@
-import { computed, watch, type ComputedRef } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
+import { computed, onScopeDispose, watch, type ComputedRef } from 'vue'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { isRetryable } from '@/operations/retry'
 import {
   classifyResourceFailure,
@@ -16,12 +16,16 @@ export interface ResourceQueryOptions<T> {
   maxRetries?: number
   retryDelayMs?: number
   staleTimeMs?: number
+  /** Abort an in-flight read when the owning component/scope is disposed. */
+  cancelOnDispose?: boolean
   onAuthFailure?: (httpStatus: number) => void
 }
 
 export interface ResourceQuery<T> {
   state: ComputedRef<ResourceState<T>>
-  refresh: () => Promise<unknown>
+  isFetching: ComputedRef<boolean>
+  refresh: () => Promise<void>
+  cancel: () => Promise<void>
 }
 
 /**
@@ -30,11 +34,13 @@ export interface ResourceQuery<T> {
  * It never retries `contract`, `not-configured`, auth, or client errors, so an
  * unregistered endpoint fails once and surfaces as a blocked view instead of looping.
  * Authentication failures are reported to the caller (the session store) and never
- * mutate permissions here.
+ * mutate permissions here. Leaving a view cancels its in-flight read so a stale
+ * response cannot overwrite a newer one.
  */
 export function useResourceQuery<T>(options: ResourceQueryOptions<T>): ResourceQuery<T> {
   const maxRetries = options.maxRetries ?? 2
   const retryDelay = options.retryDelayMs ?? 500
+  const client = useQueryClient()
 
   const query = useQuery({
     queryKey: options.key,
@@ -45,6 +51,14 @@ export function useResourceQuery<T>(options: ResourceQueryOptions<T>): ResourceQ
     staleTime: options.staleTimeMs ?? 30_000,
     refetchOnWindowFocus: false,
   })
+
+  const cancel = (): Promise<void> => client.cancelQueries({ queryKey: options.key })
+
+  if (options.cancelOnDispose !== false) {
+    onScopeDispose(() => {
+      void cancel()
+    })
+  }
 
   watch(
     () => query.error.value,
@@ -70,6 +84,14 @@ export function useResourceQuery<T>(options: ResourceQueryOptions<T>): ResourceQ
 
   return {
     state,
-    refresh: () => query.refetch(),
+    isFetching: computed(() => query.isFetching.value),
+    refresh: async () => {
+      try {
+        await query.refetch()
+      } catch {
+        // Failures are already reflected in `state.failure`; never surface an unhandled rejection.
+      }
+    },
+    cancel,
   }
 }
