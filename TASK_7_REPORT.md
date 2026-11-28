@@ -93,8 +93,8 @@
 
 **الملفات:** `src/components/operations/OperationsReadinessPanel.vue`، `src/operations/i18n.ts`، `tests/component/operationsReadiness.spec.ts`، `tests/component/operationsEnglish.spec.ts`.
 
-**الاختبارات:** 7 اختبارات جاهزية + 4 اختبارات إنجليزية. مسار التشغيل 155 اختباراً، والحزمة الحالية بعد دمج Core: 33 ملفاً / 185 اختباراً.
+**الاختبارات:** 7 اختبارات جاهزية + 4 اختبارات إنجليزية. مسار التشغيل 155 اختباراً، والحزمة الحالية بعد دمج Core: 34 ملفاً / 198 اختباراً.
 
 **ما زال محجوباً:** القائمة/التفاصيل/الرسائل/الإسناد/تغيير الحالة/التحويل AI↔بشري/القنوات/Realtime. لا عقد ولا تعدادات موثقة.
 
-**Commit:** `2c1d300e2758b70c89bf97c9209f80a8ae26059c` — ✅ CI `46197290977` (Frontend + Rust + Windows MSI).
+**Commit:** `2c1d300e2758b70c89bf97c9209f80a8ae26059c` — ✅ CI `46198370565` على `180d9f4` (Frontend + Rust + Windows MSI).

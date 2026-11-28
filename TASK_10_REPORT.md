@@ -98,4 +98,4 @@
 
 **ما زال محجوباً:** `devices.list/register/authorize/revoke` الفعلية، وآلية الاقتران، وإعدادات الموظفين/الأدوار.
 
-**Commit:** `2c1d300e2758b70c89bf97c9209f80a8ae26059c` — ✅ CI `46197290977` (Frontend + Rust + Windows MSI).
+**Commit:** `2c1d300e2758b70c89bf97c9209f80a8ae26059c` — ✅ CI `46198370565` على `180d9f4` (Frontend + Rust + Windows MSI).
