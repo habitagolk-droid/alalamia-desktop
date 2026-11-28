@@ -120,4 +120,17 @@
 
 ## 8. Git و CI
 
-سيُضاف SHA ورابط التشغيل بعد الدفع.
+| البند | القيمة |
+| --- | --- |
+| commit التنفيذ | `9b8d288` — `feat(data): extend the resource workspace to products and customers` |
+| التشغيل | <https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46197993966> |
+
+| Job | النتيجة |
+| --- | --- |
+| Frontend (typecheck + build) | ✅ success |
+| Rust (fmt + clippy + test) | ✅ success |
+| Windows MSI build | ⏳ لم يُنتظر (لا تغيير في Rust) — يُتحقق في مرحلة البناء الشامل |
+
+## 9. التالي
+
+الوحدات المتبقية بلا عقود في مسار Core: لا يوجد ما يمكن إضافته بلا اختراع. الدفعة المستقلة القادمة ممكنة في: استعداد طبقة العرض للترقيم/الفرز عند وصول عقد المعاملات، أو توسيع `routeAccess` عند وصول تعداد الصلاحيات. سأبدأ بما يتوفر دليله فقط.
