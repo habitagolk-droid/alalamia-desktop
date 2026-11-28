@@ -5,6 +5,7 @@ import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import SessionStatusCard from '@/modules/dashboard/SessionStatusCard.vue'
 import { useI18n } from '@/composables/useI18n'
 import { useConnectionState } from '@/composables/useConnectionState'
 import { useAppMetadataQuery } from '@/queries/appMetadata'
@@ -103,6 +104,8 @@ const baseUrlLabel = computed(() =>
           <p class="mt-1 text-[11px] text-slate-400">{{ t('dashboard.connection.envHint') }}</p>
         </template>
       </Card>
+
+      <SessionStatusCard />
     </div>
 
     <Card data-testid="modules-card">

@@ -1,3 +1,4 @@
+import { AUTH_CONTRACTS, type AuthOperation } from './contracts/auth'
 import { ApiError } from './errors'
 import type { HttpMethod } from './types'
 
@@ -9,7 +10,7 @@ import type { HttpMethod } from './types'
  * verifiable source (project documentation, OpenAPI document, or backend owner confirmation).
  * A missing entry is a deliberate, visible failure rather than a guessed request.
  */
-export type ContractKey =
+export type DataContractKey =
   | 'orders.list'
   | 'orders.detail'
   | 'products.list'
@@ -19,6 +20,8 @@ export type ContractKey =
   | 'conversations.list'
   | 'conversations.messages'
 
+export type ContractKey = DataContractKey | AuthOperation
+
 export interface EndpointContract {
   method: HttpMethod
   /** Path template. `{param}` segments are filled from `pathParams`. */
@@ -27,7 +30,7 @@ export interface EndpointContract {
 
 export type ContractRegistry = Readonly<Partial<Record<ContractKey, EndpointContract>>>
 
-export const VERIFIED_CONTRACTS: ContractRegistry = Object.freeze({})
+export const VERIFIED_CONTRACTS: ContractRegistry = Object.freeze({ ...AUTH_CONTRACTS })
 
 export function resolveContract(key: ContractKey, registry: ContractRegistry = VERIFIED_CONTRACTS): EndpointContract {
   const contract = registry[key]

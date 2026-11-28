@@ -1,4 +1,7 @@
 import { createRouter, createWebHashHistory, type RouteRecordRaw, type Router, type RouterHistory } from 'vue-router'
+import { createAuthGuard } from '@/auth/routeAccess'
+import { AUTH_LOGIN_ROUTE_NAME, AUTH_RUNTIME_ENABLED } from '@/auth/runtime'
+import { useSessionStore } from '@/stores/session'
 import type { MessageKey } from '@/locales'
 import type { ModuleAvailability, ModuleKey } from '@/types/navigation'
 import DashboardPage from '@/modules/dashboard/DashboardPage.vue'
@@ -71,9 +74,21 @@ export const routes: readonly RouteRecordRaw[] = [
 ]
 
 export function createAppRouter(history: RouterHistory = createWebHashHistory()): Router {
-  return createRouter({
+  const router = createRouter({
     history,
     routes: routes as RouteRecordRaw[],
     scrollBehavior: () => ({ top: 0 }),
   })
+
+  if (AUTH_RUNTIME_ENABLED) {
+    router.beforeEach(
+      createAuthGuard({
+        getSession: () => useSessionStore().snapshot,
+        getPolicy: () => useSessionStore().policy,
+        loginRouteName: AUTH_LOGIN_ROUTE_NAME,
+      }),
+    )
+  }
+
+  return router
 }
