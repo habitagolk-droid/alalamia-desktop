@@ -27,7 +27,7 @@ MSI output: `src-tauri/target/release/bundle/msi/*.msi` (ar-SA + en-US).
 ## Hard rules (project owner)
 
 - The Alalamia backend is the source of truth. Never create a substitute backend, local operational database, seed data, demo accounts, endpoints, fields or permissions.
-- `src/api/contracts.ts` is intentionally empty (`VERIFIED_CONTRACTS = {}`). Calls without a verified contract must fail with `kind: "contract"` before any network access. Never guess an endpoint.
+- `src/api/contracts.ts` registers no data contracts, and `src/api/contracts/auth.ts` keeps `AUTH_CONTRACTS` empty; `AUTH_RUNTIME_ENABLED` is `false`. Calls without a verified contract must fail with `kind: "contract"` before any network access. Never guess an endpoint.
 - Do not modify Alalamia backend files or the store database. No production writes without explicit approval.
 - `mockTransport` is test-only and must never be wired to production.
 - Never store passwords/tokens insecurely (no `localStorage`, no secrets in Git/`.env`/logs). Logging goes through `src/lib/redaction.ts`.
@@ -37,18 +37,19 @@ MSI output: `src-tauri/target/release/bundle/msi/*.msi` (ar-SA + en-US).
 
 - Core Track owns: project scaffold, navigation shell, auth/session/permissions, dashboard, orders, products, customers, and the base API client/contract registry structure.
 - Operations Track owns: conversations, marketing/notifications, reports, settings/devices, security/integrations, release testing.
-- Do not edit files the other track is actively changing. Shared files needing coordination: `src/api/contracts.ts`, `src/api/index.ts`, `src/services/index.ts`, `src/router/index.ts`, `src/router/navigation.ts`, `src/locales/ar.ts`, `src/locales/en.ts`, `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`, `.github/workflows/ci.yml`, `package.json`.
+- Do not edit files the other track is actively changing. Shared files needing coordination: `src/api/contracts.ts`, `src/api/contracts/auth.ts`, `src/api/index.ts`, `src/api/config.ts`, `src/lib/redaction.ts`, `src/lib/logger.ts`, `src/services/index.ts`, `src/router/index.ts`, `src/router/navigation.ts`, `src/locales/ar.ts`, `src/locales/en.ts`, `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`, `.github/workflows/ci.yml`, `package.json`.
 - Adding a locale key means adding it to BOTH `ar.ts` and `en.ts` (`MessageKey` derives from `ar.ts`).
 - Only flip `availability` from `placeholder` to `available` after the module reads real backend data and its tests pass.
 
 ## Current blocking state (as of 2026-11-28)
 
 - No Alalamia backend API contract (no OpenAPI, no docs, no staging host) exists anywhere accessible.
-- Auth/session, employees/roles, devices, notifications, campaigns, reports APIs are all absent.
-- Orders/products/customers modules are still placeholders.
+- Core has an auth **structure** (`src/auth/*`, session store, deny-by-default permissions, route guard) but `AUTH_CONTRACTS` is empty and `AUTH_RUNTIME_ENABLED=false`, so no real session exists.
+- Employees/roles, devices, notifications, campaigns, reports APIs are all absent; orders/products/customers modules are still placeholders.
 - CSP in `src-tauri/tauri.conf.json` blocks external hosts (`connect-src 'self' ipc:`).
 - Operations foundation exists in `src/operations/`: contract requirement catalog, readiness evaluator, operations i18n namespace, date-range helper, campaign-send policy, device-action policy, GET-only retry. The readiness panel is wired into conversations/marketing/reports/settings pages.
-- Shared-file change requests are tracked in `OPERATIONS_HANDOFF.md`; none applied yet.
+- Security hardening: HTTPS-only API base URL (localhost exception), string-level secret redaction, repository secret/storage guard, and `SECURITY_REVIEW.md`. Session vault fails closed; no token storage or `Authorization` injection yet.
+- Shared-file change requests are tracked in `OPERATIONS_HANDOFF.md`; none applied by the other track yet.
 - See `OPERATIONS_ROADMAP.md` (gates, contract request matrix, expected files) and `OPERATIONS_ANALYSIS_REPORT.md` (evidence).
 
 ## Architecture map

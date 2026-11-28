@@ -3,7 +3,7 @@
 المستودع: `habitagolk-droid/alalamia-desktop`
 الفرع: `main`
 التاريخ: 2026-11-28
-حالة المهمة: **جزئية — سياسة إعادة محاولة آمنة ومراجعة قيود، لا جلسات ولا تخزين آمن بعد**
+حالة المهمة: **جزئية — أساس أمان fail-closed وتحصين HTTPS/تعتيم ومراجعة؛ لا جلسة فعلية ولا تخزين نظام بعد**
 
 ---
 
@@ -20,6 +20,17 @@
    - CSP يقيّد `connect-src` على `'self' ipc:` (يمنع أي اتصال خارجي حتى الموافقة).
    - صلاحيات Tauri `core:default` فقط.
 3. **طلبات التنسيق** في `OPERATIONS_HANDOFF.md`: دمج retry في العميل (R8)، عقد الجلسة (R9)، CSP (R5)، الصلاحيات (R6)، CI للتكامل (R7).
+4. **تحصين النقل** في `src/api/config.ts`:
+   - HTTPS إلزامي، و`http` مسموح فقط لـ `localhost`/`127.0.0.1`/`[::1]`.
+   - رفض عنوان Base URL يحتوي بيانات اعتماد.
+   - اختبارات في `tests/unit/apiConfig.spec.ts`.
+5. **تحصين التعتيم** في `src/lib/redaction.ts`:
+   - إزالة query وhash وcredentials من أي قيمة نصية تشبه URL.
+   - إخفاء `Bearer <token>` و`password|token|secret|api_key=...` داخل النصوص.
+   - حماية إضافية عند تسجيل رابط يحمل `#access_token`.
+6. **حارس أسرار آلي** في `tests/unit/noSecrets.spec.ts`: يفحص شجرة `src` بحثاً عن مفاتيح خاصة/Tokens، ويمنع حفظ token/password/session في تخزين المتصفح، ويتحقق من استثناء `.env`.
+7. **مراجعة أمنية أولية** في `SECURITY_REVIEW.md`: 16 نتيجة موثقة، منها ثغرتان أُصلحتا (HTTPS/credentials، تعتيم النصوص)، وبنود مفتوحة محجوبة بالعقود.
+8. **مزامنة مع Core**: بعد دفع دفعة الأمان، أضاف Core هيكل مصادقة fail-closed (`cbf44fe`) على أساسها. أُعيد تشغيل الحزمة كاملة على `bfad8d4` قبل توثيق النتيجة.
 
 ## 2. الملفات المتغيرة
 
@@ -27,53 +38,70 @@
 | --- | --- |
 | `src/operations/retry.ts` | جديد — سياسة إعادة المحاولة |
 | `tests/unit/operationsRetry.spec.ts` | جديد — 8 اختبارات |
+| `src/api/config.ts` | تعديل — HTTPS إلزامي ورفض credentials (S3) |
+| `src/lib/redaction.ts` | تعديل — تعتيم الأسرار داخل النصوص وquery/hash (S4) |
+| `tests/unit/apiConfig.spec.ts` | تعديل — اختبار رفض http/credentials وقبول localhost |
+| `tests/unit/redaction.spec.ts` | تعديل — اختبار تعتيم النصوص وhash |
+| `tests/unit/noSecrets.spec.ts` | جديد — 4 اختبارات حارس أسرار |
+| `SECURITY_REVIEW.md` | جديد — مراجعة أمنية أولية |
 | `OPERATIONS_HANDOFF.md` | جديد — طلبات R5/R6/R7/R8/R9 |
 | `AGENTS.md` | تحديث — قواعد الأمان والحالة |
 
-لم يُعدَّل `src/api/client.ts` ولا `src-tauri/*`.
+لم يُعدَّل `src/api/client.ts` ولا `src/api/contracts*` ولا `src-tauri/*` ولا أي ملف من `src/auth/*` الذي يملكه Core.
 
 ## 3. APIs المستخدمة ومصدر توثيقها
 
 - **لا يوجد أي استدعاء API.**
+- `AUTH_CONTRACTS` و`VERIFIED_CONTRACTS` فارغان؛ هيكل المصادقة من Core غير مفعّل (`AUTH_RUNTIME_ENABLED=false`).
+- لا حقن `Authorization` في `ApiClient` بعد (S16/R8).
 - `withRetry` لم يُدمج في `ApiClient` لأن الملف مشترك (R8).
-- لا يوجد تخزين رموز أو أسرار؛ لا `localStorage` ولا ملفات.
+- لا يوجد تخزين رموز أو أسرار؛ `SessionVault` يرفض الحفظ، ولا `localStorage` ولا ملفات.
 
 ## 4. الاختبارات ونتائجها
 
 | الأمر | النتيجة |
 | --- | --- |
-| `npm run typecheck` | ✅ |
-| `npm run test` | ✅ 17 ملفاً / 85 اختباراً |
+| `npm run typecheck` | ✅ على `bfad8d4` |
+| `npm run test` | ✅ **25 ملفاً / 129 اختباراً** (91 لمسار التشغيل + 38 من Core) |
 | `operationsRetry` | ✅ 8/8 — تصنيف، تأخير، نجاح بعد فشلين، سقف المحاولات، منع الكتابات، منع أخطاء العقد، إلغاء قبل/أثناء الانتظار |
+| حراس الأمان | ✅ `noSecrets` 4/4، `redaction` 7/7، `apiConfig` 5/5 |
 | اختبارات الشبكة | ✅ `noNetwork.spec.ts` يثبت عدم أي `fetch` حقيقي |
-| `npx vite build` | ✅ 347 وحدة |
+| `npx vite build` | ✅ (CI Frontend على `bfad8d4`) |
+| `npm audit --omit=dev` | ✅ 0 ثغرات إنتاج (لقطة) |
 
 ## 5. ما لم يُنفذ (مقصود)
 
-- مصادقة/جلسة/refresh/401/403 — ملك Core.
-- تخزين آمن للرمز (Keychain/Credential Manager) — يحتاج عقد Core وplugin/صلاحية.
+- جلسة فعلية/refresh/401/403: هيكل Core موجود لكن `AUTH_RUNTIME_ENABLED=false` و`AUTH_CONTRACTS` فارغ.
+- تخزين آمن للرمز (Keychain/Credential Manager) — يحتاج تنفيذ OS + عقد Core وplugin/صلاحية.
 - إرفاق `Authorization` في العميل.
 - دمج retry في `ApiClient`.
 - تعديل CSP أو الصلاحيات.
 - أحداث تدقيق حقيقية (`audit.events` غير متاح).
 - تكاملات المتجر/الرسائل.
+- نقل `createMemoryVault` خارج وحدة الإنتاج (S15، يخص Core).
 
 ## 6. العوائق والاعتماديات
 
 | العائق | الأثر |
 | --- | --- |
-| لا مصادقة/جلسة | لا يمكن تأمين أي عملية |
-| `src/api/client.ts` مشترك | retry والترويسة ينتظران التنسيق |
+| لا عقد مصادقة وruntime معطّل | لا جلسة حقيقية ولا حماية عملية |
+| `src/api/client.ts` مشترك | retry و`Authorization` ينتظران التنسيق (R8) |
 | لا عقد تدقيق | لا سجل أحداث من Backend |
-| CSP/الصلاحيات مشتركة | أي تغيير يحتاج موافقة |
-| لا plugin تخزين آمن | لا مكان آمن للرمز |
+| CSP/الصلاحيات مشتركة | أي تغيير يحتاج موافقة (R5/R6) |
+| لا تنفيذ keychain | لا مكان آمن للرمز (S2) |
+| `createMemoryVault` مُصدَّر للإنتاج | خطر ربط خاطئ مستقبلاً (S15) |
+| دفع Core متزامن أثناء CI | أُلغي تشغيل دفعة الأمان ثم أُعيد التحقق على `bfad8d4` |
 
 ## 7. Git و CI
 
-- Commit التنفيذ: `8b646485af0dd6319c59989d296cbd65a3ca0719`
-- دُفع إلى `origin/main` مع تطابق SHA.
-- CI: التشغيل `46193767960` — ✅ ناجح بالكامل (Frontend + Rust + Windows MSI).
+- Commit أساس المهمة: `8b646485af0dd6319c59989d296cbd65a3ca0719` (دُفع، CI `46193767960` ✅).
+- Commit تحصين الأمان: `54c686cf10ead4a67d21c0d458459e21e20ce034` (دُفع، وأصبح سلفاً لهيكل مصادقة Core).
+- Commit تقارير المهام: `cb5d3fef713abed5595e458f34c9dfeead339db0` (CI `46194197649` ✅).
+- HEAD عند التوثيق: `bfad8d4ca72ef9b63ad916b5a16f23c5d1bc64a4` (يتضمن `cbf44fe` auth + تقرير Task 2)، وتطابق محلي/بعيد قبل دفعة التوثيق هذه.
+- CI على `bfad8d4`: التشغيل `46194902294` — ✅ Frontend + Rust + Windows MSI (يشمل دفعة الأمان + auth).
+- تشغيل دفعة الأمان `46194760407` أُلغي بواسطة دفع Core المتزامن، لا بفشل اختبار.
 
 ## 8. الخطوة التالية
 
-بعد R9 (عقد الجلسة): تصميم تخزين آمن عبر مخزن النظام، دمج الترويسة وretry في العميل (R8)، تحديث CSP لنطاق محدد (R5)، ثم مراجعة أمنية نهائية قبل TASK 12.
+بعد R9 (عقد الجلسة) وR8 (hook في العميل): تنفيذ مخزن نظام آمن للرمز، إرفاق `Authorization`، دمج retry، تضييق CSP لنطاق HTTPS واحد، إضافة تدقيق من Backend، إزالة `createMemoryVault` من مسار الإنتاج، ثم مراجعة أمنية نهائية وتوقيع قبل TASK 12.
+
