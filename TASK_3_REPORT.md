@@ -146,4 +146,15 @@ orders.list / domainServices.orders.list()   (خدمة تعاقدية: تفشل 
 
 ## 11. Git و CI
 
-سيُضاف SHA ورابط التشغيل بعد الدفع.
+| البند | القيمة |
+| --- | --- |
+| commit التنفيذ | `dd8aeb3` — `feat(data): add resource view foundation and rebuild the orders workspace` |
+| التشغيل | <https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46196833414> |
+
+| Job | النتيجة |
+| --- | --- |
+| Frontend (typecheck + build) | ✅ success |
+| Rust (fmt + clippy + test) | ✅ success |
+| Windows MSI build | ⏳ قيد التشغيل عند كتابة التقرير — بحسب توجيه المهمة لم يُنتظر، ويُتحقق منه في مرحلة البناء الشامل |
+
+لم يتغيّر أي كود Rust في هذه المهمة، ولا يوجد أي مسار اتصال إنتاجي جديد؛ لذلك وظيفتا Frontend وRust هما بوابتا هذه الدفعة.
