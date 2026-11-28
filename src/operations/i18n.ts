@@ -36,6 +36,7 @@ const ar = {
   'campaign.policy.body':
     'لا تُرسل حملات حقيقية من التطبيق في هذه المرحلة. تُعرض الضوابط فقط، ولا تُنشأ قنوات أو جمهور أو بيانات حملات.',
   'campaign.policy.gatesLabel': 'الضوابط المطلوبة قبل أي إرسال',
+  'campaign.policy.state': 'الإرسال معطّل',
   'campaign.policy.blocked': 'الإرسال محجوب: عقود الحملات وقنواتها غير مسجلة، ولا توجد موافقة تشغيلية. النواقص: {count}.',
   'campaign.policy.ready':
     'عقود الحملات مسجلة، لكن الإرسال يبقى معطلاً حتى تفعيل الوحدة وموافقة تشغيلية منفصلة.',
@@ -135,6 +136,7 @@ const en: Record<OperationsMessageKey, string> = {
   'campaign.policy.body':
     'No real campaigns are sent from the application at this stage. Only the guardrails are shown; no channels, audiences or campaign data are created.',
   'campaign.policy.gatesLabel': 'Required conditions before any send',
+  'campaign.policy.state': 'Sending disabled',
   'campaign.policy.blocked':
     'Sending is blocked: campaign and channel contracts are not registered and no operational approval exists. Missing items: {count}.',
   'campaign.policy.ready':

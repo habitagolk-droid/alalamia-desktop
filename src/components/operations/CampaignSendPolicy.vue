@@ -30,8 +30,8 @@ const GATES: readonly { readonly labelKey: OperationsMessageKey; readonly icon: 
       <div class="mt-4 flex flex-wrap items-center gap-3">
         <Tag
           data-testid="campaign-policy-state"
-          :value="t(readiness.contractsReady ? 'readiness.contractsRegistered' : 'readiness.blocked')"
-          :severity="readiness.contractsReady ? 'success' : 'warn'"
+          :value="t('campaign.policy.state')"
+          severity="warn"
         />
         <p data-testid="campaign-policy-blocked" class="text-xs leading-5 text-slate-500">
           {{

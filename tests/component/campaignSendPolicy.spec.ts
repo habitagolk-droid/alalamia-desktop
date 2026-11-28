@@ -23,7 +23,7 @@ describe('campaign send policy', () => {
     const card = wrapper.get('[data-testid="campaign-policy"]')
     expect(card.text()).toContain(ar['campaign.policy.title'])
     expect(card.text()).toContain(ar['campaign.policy.body'])
-    expect(wrapper.get('[data-testid="campaign-policy-state"]').text()).toBe(ar['readiness.blocked'])
+    expect(wrapper.get('[data-testid="campaign-policy-state"]').text()).toBe(ar['campaign.policy.state'])
     expect(wrapper.get('[data-testid="campaign-policy-blocked"]').text()).toContain('6')
     expect(wrapper.get('[data-testid="campaign-policy-no-send"]').text()).toBe(
       ar['campaign.policy.noSend'],
