@@ -14,16 +14,22 @@ const props = defineProps<{
   data: unknown
   emptyDescription: string
   busy?: boolean
+  /** Search stays off until a documented query contract exists; a no-op field is worse than none. */
+  searchEnabled?: boolean
 }>()
 
 const emit = defineEmits<{ refresh: [] }>()
 const { t } = useI18n()
 const search = ref('')
 
-const dataUnavailable = computed(() => props.status === 'blocked' || props.status === 'auth')
+const searchEnabled = computed(() => props.searchEnabled === true)
+const dataUnavailable = computed(
+  () => props.status === 'blocked' || props.status === 'auth' || !searchEnabled.value,
+)
 const toolbarHint = computed(() => {
   if (props.status === 'blocked') return t('data.toolbar.searchDisabled')
   if (props.status === 'auth') return t('data.toolbar.authRequired')
+  if (!searchEnabled.value) return t('data.toolbar.searchPendingContract')
   return ''
 })
 const rows = computed<readonly unknown[]>(() => (Array.isArray(props.data) ? props.data : []))

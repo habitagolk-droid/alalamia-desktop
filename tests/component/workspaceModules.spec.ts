@@ -88,6 +88,9 @@ describe.each(MODULES)('$key workspace', (module) => {
     await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-ready"]').exists()).toBe(true))
     expect(wrapper?.get('[data-testid="resource-ready-count"]').text()).toBe('3')
     expect(wrapper?.find('[data-testid="data-table"]').exists()).toBe(false)
+    // A search field that filters nothing would be a silent lie; it stays off until a query contract exists.
+    expect(wrapper?.get('[data-testid="toolbar-search"]').attributes('disabled')).toBeDefined()
+    expect(wrapper?.get('[data-testid="toolbar-hint"]').text()).toBe(ar['data.toolbar.searchPendingContract'])
   })
 
   it('shows the module empty state for an empty collection', async () => {

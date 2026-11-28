@@ -56,6 +56,7 @@ describe('orders workspace', () => {
     expect(wrapper?.get('[data-testid="resource-ready-count"]').text()).toBe('2')
     expect(wrapper?.find('[data-testid="resource-blocked"]').exists()).toBe(false)
     expect(wrapper?.find('[data-testid="data-table"]').exists()).toBe(false)
+    expect(wrapper?.get('[data-testid="toolbar-search"]').attributes('disabled')).toBeDefined()
   })
 
   it('renders the module empty state for an empty collection', async () => {

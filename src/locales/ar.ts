@@ -104,6 +104,7 @@ export const ar = {
   'data.state.retry': 'إعادة المحاولة',
   'data.toolbar.search': 'بحث',
   'data.toolbar.refresh': 'تحديث',
+  'data.toolbar.searchPendingContract': 'البحث معطّل: يحتاج عقد معاملات موثّقاً (لم يُسجَّل بعد).',
   'data.toolbar.searchDisabled': 'البحث معطّل حتى يثبت عقد هذه الوحدة.',
   'data.toolbar.authRequired': 'البحث معطّل حتى تثبت جلسة صالحة.',
   'data.pagination.label': 'تنقل بين الصفحات',

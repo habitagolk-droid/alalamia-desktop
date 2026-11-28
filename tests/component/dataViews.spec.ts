@@ -6,6 +6,7 @@ import ResourceSection from '@/components/data/ResourceSection.vue'
 import ToolbarShell from '@/components/data/ToolbarShell.vue'
 import PaginationBar from '@/components/data/PaginationBar.vue'
 import DataTableShell from '@/components/data/DataTableShell.vue'
+import ResourceWorkspace from '@/components/data/ResourceWorkspace.vue'
 import { ar } from '@/locales/ar'
 import type { ResourceFailure } from '@/resources/types'
 
@@ -218,6 +219,40 @@ describe('PaginationBar', () => {
     await wrapper.get('[data-testid="pagination-next"]').trigger('click')
     await wrapper.get('[data-testid="pagination-prev"]').trigger('click')
     expect(wrapper.emitted('update:page')).toBeUndefined()
+  })
+})
+
+describe('ResourceWorkspace search seam', () => {
+  const baseProps = {
+    title: 'T',
+    description: 'D',
+    status: 'ready' as const,
+    failure: null,
+    data: [{}, {}],
+    emptyDescription: 'E',
+  }
+
+  it('keeps search disabled by default so it never pretends to filter', () => {
+    const wrapper = mount(ResourceWorkspace, {
+      props: baseProps,
+      global: { plugins: plugins() },
+    })
+
+    expect(wrapper.get('[data-testid="toolbar-search"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-testid="toolbar-hint"]').text()).toBe(
+      ar['data.toolbar.searchPendingContract'],
+    )
+    expect(wrapper.get('[data-testid="toolbar-refresh"]').attributes('disabled')).toBeUndefined()
+  })
+
+  it('enables search only when a module declares a query contract', () => {
+    const wrapper = mount(ResourceWorkspace, {
+      props: { ...baseProps, searchEnabled: true },
+      global: { plugins: plugins() },
+    })
+
+    expect(wrapper.get('[data-testid="toolbar-search"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('[data-testid="toolbar-hint"]').exists()).toBe(false)
   })
 })
 

@@ -97,6 +97,7 @@ export const en: Record<MessageKey, string> = {
   'data.state.retry': 'Retry',
   'data.toolbar.search': 'Search',
   'data.toolbar.refresh': 'Refresh',
+  'data.toolbar.searchPendingContract': 'Search is off: it needs a verified query contract, which is not registered yet.',
   'data.toolbar.searchDisabled': 'Search stays disabled until this module contract is verified.',
   'data.toolbar.authRequired': 'Search stays disabled until a valid session exists.',
   'data.pagination.label': 'Pagination',
