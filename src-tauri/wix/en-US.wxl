@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <WixLocalization Culture="en-US" Codepage="utf-8" xmlns="http://schemas.microsoft.com/wix/2006/localization">
-  <String Id="TauriCodepage">65001</String>
   <String Id="LaunchApp">Launch Alalamia Customer Service</String>
   <String Id="DowngradeErrorMessage">A newer version of Alalamia Customer Service is already installed.</String>
   <String Id="PathEnvVarFeature">Add the install location of Alalamia Customer Service to the PATH system environment variable.</String>
