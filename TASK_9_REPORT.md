@@ -86,7 +86,7 @@
 
 **الملفات:** `src/operations/reportRange.ts`، `src/components/operations/ReportRangeFilter.vue`، `src/modules/reports/ReportsPage.vue`، `tests/unit/operationsReportRange.spec.ts`، `tests/component/reportRangeFilter.spec.ts`.
 
-**الاختبارات:** 9 اختبارات وحدة + 5 اختبارات مكوّن. مسار التشغيل 155 اختباراً، والحزمة الحالية بعد دمج Core: 34/198.
+**الاختبارات:** 9 اختبارات وحدة + 5 اختبارات مكوّن. مسار التشغيل 155 اختباراً، والحزمة الحالية بعد دمج Core: 36/212.
 
 **ما زال محجوباً:** كل مؤشرات التقارير والتصدير؛ لا عقود `reports.*` ولا بيانات مصدر.
 
