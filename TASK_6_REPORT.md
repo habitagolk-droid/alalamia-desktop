@@ -99,4 +99,18 @@ count after typing: 3      ← الكتابة في البحث لا تُغيّر 
 
 ## 8. Git و CI
 
-سيُضاف SHA ورابط التشغيل بعد الدفع.
+| البند | القيمة |
+| --- | --- |
+| commit | `b8f88a0` — `fix(data): keep list search disabled until a query contract exists` |
+| الأساس | `b41db2e` (دفعة العمليات «campaign sending disabled») — أُعيدت الأساس بلا force |
+| التشغيل | <https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46200395447> |
+
+| Job | النتيجة |
+| --- | --- |
+| Frontend (typecheck + build) | ✅ success |
+| Rust (fmt + clippy + test) | ✅ success |
+| Windows MSI build | ⏳ قيد التشغيل عند كتابة السطر — لا تغيير في Rust |
+
+## 9. الحالة التالية
+
+كل عمل Core الممكن بلا عقود منجز. لن يبدأ أي ربط قبل استلام رد مالك Backend على `BACKEND_CONTRACT_REQUESTS.md` §11. عندها: تسجيل العقد في `VERIFIED_CONTRACTS`، أنواع القارئ، الأعمدة، وتمكين `searchEnabled`، ثم المصادقة عند وصول عقد `auth.*` (مع إبقاء `AUTH_RUNTIME_ENABLED` مطفأً حتى تُنجح اختبارات الجلسة الحقيقية).
