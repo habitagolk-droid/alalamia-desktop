@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import { useI18n } from '@/composables/useI18n'
+
+withDefaults(
+  defineProps<{
+    modelValue: string
+    placeholder: string
+    disabled?: boolean
+    hint?: string
+  }>(),
+  { disabled: false, hint: '' },
+)
+
+const emit = defineEmits<{ 'update:modelValue': [string]; refresh: [] }>()
+const { t } = useI18n()
+</script>
+
+<template>
+  <div class="space-y-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <label class="relative flex-1">
+        <span class="sr-only">{{ placeholder }}</span>
+        <input
+          data-testid="toolbar-search"
+          type="search"
+          :value="modelValue"
+          :placeholder="placeholder"
+          :disabled="disabled"
+          class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 focus:border-emerald-400"
+          @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+        />
+      </label>
+      <button
+        type="button"
+        data-testid="toolbar-refresh"
+        class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+        @click="emit('refresh')"
+      >
+        {{ t('data.toolbar.refresh') }}
+      </button>
+      <slot name="actions" />
+    </div>
+    <p v-if="hint" data-testid="toolbar-hint" class="text-xs text-amber-700">{{ hint }}</p>
+  </div>
+</template>

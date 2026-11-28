@@ -11,7 +11,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-const PLACEHOLDERS = ['orders', 'products', 'customers', 'conversations', 'marketing', 'reports'] as const
+const PLACEHOLDERS = ['products', 'customers', 'conversations', 'marketing', 'reports'] as const
 
 describe('placeholder modules', () => {
   it.each(PLACEHOLDERS)('shows an explicit unavailable notice and an empty state for %s', async (moduleKey) => {
@@ -29,6 +29,19 @@ describe('placeholder modules', () => {
     // No invented records, counters or charts on unimplemented modules.
     expect(wrapper.findAll('[data-testid="kpi"]')).toHaveLength(0)
     expect(wrapper.findAll('[data-testid="data-table"]')).toHaveLength(0)
+    expect(wrapper.find('table').exists()).toBe(false)
+  })
+})
+
+describe('orders workspace', () => {
+  it('renders the resource view, not a bare placeholder, and still shows no records', async () => {
+    const rendered = await renderApp('/orders')
+    wrapper = rendered.wrapper
+
+    expect(wrapper.find('[data-testid="module-status"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="resource-blocked"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="empty-state"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-testid="kpi"]')).toHaveLength(0)
     expect(wrapper.find('table').exists()).toBe(false)
   })
 })
