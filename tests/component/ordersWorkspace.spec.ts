@@ -45,15 +45,15 @@ describe('orders workspace', () => {
     expect(wrapper.get('[data-testid="toolbar-hint"]').text()).toBe(ar['data.toolbar.searchDisabled'])
 
     expect(wrapper.find('[data-testid="data-table"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="orders-ready"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="resource-ready"]').exists()).toBe(false)
     expect(vi.mocked(globalThis.fetch)).not.toHaveBeenCalled()
   })
 
   it('renders the received records when a reader supplies data', async () => {
     await mountOrders({ list: async () => [{}, {}] })
 
-    await vi.waitFor(() => expect(wrapper?.find('[data-testid="orders-ready"]').exists()).toBe(true))
-    expect(wrapper?.get('[data-testid="orders-ready-count"]').text()).toBe('2')
+    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-ready"]').exists()).toBe(true))
+    expect(wrapper?.get('[data-testid="resource-ready-count"]').text()).toBe('2')
     expect(wrapper?.find('[data-testid="resource-blocked"]').exists()).toBe(false)
     expect(wrapper?.find('[data-testid="data-table"]').exists()).toBe(false)
   })

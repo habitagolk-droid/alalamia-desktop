@@ -1,6 +1,6 @@
 import { domainServices } from '@/api'
-import { useResourceQuery, type ResourceQuery } from '@/queries/useResourceQuery'
-import { useSessionStore } from '@/stores/session'
+import { useListResource } from '@/queries/useListResource'
+import type { ResourceQuery } from '@/queries/useResourceQuery'
 
 /**
  * Minimal reader the Orders view depends on. Views never import the HTTP client or the
@@ -8,23 +8,15 @@ import { useSessionStore } from '@/stores/session'
  * contract and supplying typed rows, not rebuilding the page.
  */
 export interface OrdersReader {
-  list(): Promise<unknown>
+  list(signal?: AbortSignal): Promise<unknown>
 }
 
 export function createProductionOrdersReader(): OrdersReader {
-  return { list: () => domainServices.orders.list<unknown>() }
+  return { list: (signal) => domainServices.orders.list<unknown>(signal ? { signal } : {}) }
 }
 
 export function useOrdersResource(
   reader: OrdersReader = createProductionOrdersReader(),
 ): ResourceQuery<unknown> {
-  const session = useSessionStore()
-
-  return useResourceQuery<unknown>({
-    key: ['orders', 'list'],
-    fetcher: () => reader.list(),
-    onAuthFailure: (status) => {
-      session.handleApiFailure(status)
-    },
-  })
+  return useListResource(['orders', 'list'], (signal) => reader.list(signal))
 }

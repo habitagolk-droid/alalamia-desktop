@@ -10,7 +10,12 @@ import type { ResourceState } from '@/resources/types'
 function mountResource<T>(
   fetcher: () => Promise<T>,
   options: { maxRetries?: number; onAuthFailure?: (status: number) => void } = {},
-): { state: () => ResourceState<T>; refresh: () => Promise<unknown>; unmount: () => void } {
+): {
+  state: () => ResourceState<T>
+  refresh: () => Promise<unknown>
+  client: QueryClient
+  unmount: () => void
+} {
   let resource: ResourceQuery<T> | undefined
 
   const Host = defineComponent({
@@ -26,15 +31,15 @@ function mountResource<T>(
     },
   })
 
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const wrapper = mount(Host, {
-    global: {
-      plugins: [createPinia(), [VueQueryPlugin, { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) }]],
-    },
+    global: { plugins: [createPinia(), [VueQueryPlugin, { queryClient: client }]] },
   })
 
   return {
     state: () => resource!.state.value,
     refresh: () => resource!.refresh(),
+    client,
     unmount: () => wrapper.unmount(),
   }
 }
@@ -91,6 +96,30 @@ describe('useResourceQuery', () => {
     await vi.waitFor(() => expect(resource.state().status).toBe('error'), { timeout: 3_000 })
     expect(fetcher).toHaveBeenCalledTimes(3)
     expect(resource.state().failure?.retryable).toBe(true)
+    resource.unmount()
+  })
+
+  it('forwards the abort signal and does not retry a cancelled read', async () => {
+    let received: AbortSignal | undefined
+    const fetcher = vi.fn(
+      (signal?: AbortSignal) =>
+        new Promise<unknown>((_resolve, reject) => {
+          received = signal
+          signal?.addEventListener('abort', () => {
+            reject(new ApiError({ kind: 'aborted', message: 'aborted' }))
+          })
+        }),
+    )
+    const resource = mountResource(fetcher, { maxRetries: 3 })
+
+    await vi.waitFor(() => expect(received).toBeDefined())
+    await resource.client.cancelQueries({ queryKey: ['test', 'resource'] })
+    await new Promise((resolve) => setTimeout(resolve, 150))
+
+    // TanStack reverts a cancelled query instead of surfacing an error, so the important
+    // guarantees are: the fetch received a signal, it was aborted, and nothing retried.
+    expect(received?.aborted).toBe(true)
+    expect(fetcher).toHaveBeenCalledTimes(1)
     resource.unmount()
   })
 

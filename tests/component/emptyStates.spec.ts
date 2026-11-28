@@ -11,7 +11,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-const PLACEHOLDERS = ['products', 'customers', 'conversations', 'marketing', 'reports'] as const
+const PLACEHOLDERS = ['conversations', 'marketing', 'reports'] as const
 
 describe('placeholder modules', () => {
   it.each(PLACEHOLDERS)('shows an explicit unavailable notice and an empty state for %s', async (moduleKey) => {
@@ -33,9 +33,11 @@ describe('placeholder modules', () => {
   })
 })
 
-describe('orders workspace', () => {
+const RESOURCE_MODULES = ['orders', 'products', 'customers'] as const
+
+describe.each(RESOURCE_MODULES)('%s workspace', (moduleKey) => {
   it('renders the resource view, not a bare placeholder, and still shows no records', async () => {
-    const rendered = await renderApp('/orders')
+    const rendered = await renderApp(`/${moduleKey}`)
     wrapper = rendered.wrapper
 
     expect(wrapper.find('[data-testid="module-status"]').exists()).toBe(false)

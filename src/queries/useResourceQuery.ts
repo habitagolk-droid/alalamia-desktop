@@ -10,7 +10,7 @@ import {
 
 export interface ResourceQueryOptions<T> {
   key: readonly unknown[]
-  fetcher: () => Promise<T>
+  fetcher: (signal?: AbortSignal) => Promise<T>
   enabled?: boolean
   /** Attempts after the first failure. Only transient read failures are retried. */
   maxRetries?: number
@@ -38,7 +38,7 @@ export function useResourceQuery<T>(options: ResourceQueryOptions<T>): ResourceQ
 
   const query = useQuery({
     queryKey: options.key,
-    queryFn: () => options.fetcher(),
+    queryFn: ({ signal }) => options.fetcher(signal),
     enabled: options.enabled ?? true,
     retry: (failureCount, error) => failureCount < maxRetries && isRetryable('GET', error),
     retryDelay: (attemptIndex) => Math.min(4_000, retryDelay * 2 ** attemptIndex),

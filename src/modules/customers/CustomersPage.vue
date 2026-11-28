@@ -1,14 +1,22 @@
 <script setup lang="ts">
-import PageHeader from '@/components/ui/PageHeader.vue'
-import ModulePlaceholder from '@/components/ui/ModulePlaceholder.vue'
+import ResourceWorkspace from '@/components/data/ResourceWorkspace.vue'
 import { useI18n } from '@/composables/useI18n'
+import { useCustomersResource, type CustomersReader } from './useCustomersResource'
+
+const props = defineProps<{ reader?: CustomersReader }>()
 
 const { t } = useI18n()
+const { state, refresh } = useCustomersResource(props.reader)
 </script>
 
 <template>
-  <div>
-    <PageHeader :title="t('page.customers.title')" :description="t('page.customers.description')" />
-    <ModulePlaceholder icon="pi pi-users" empty-body-key="empty.customers" />
-  </div>
+  <ResourceWorkspace
+    :title="t('page.customers.title')"
+    :description="t('page.customers.description')"
+    :status="state.status"
+    :failure="state.failure"
+    :data="state.data"
+    :empty-description="t('empty.customers')"
+    @refresh="refresh"
+  />
 </template>
