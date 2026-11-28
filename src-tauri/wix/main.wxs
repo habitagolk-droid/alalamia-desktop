@@ -17,13 +17,14 @@
             Name="{{product_name}}"
             UpgradeCode="{{upgrade_code}}"
             Language="!(loc.TauriLanguage)"
-            Codepage="!(loc.TauriCodepage)"
+            Codepage="65001"
             Manufacturer="{{manufacturer}}"
             Version="{{version}}">
 
-        <!-- The MSI string pool is UTF-8 (Product/@Codepage = 65001) so Arabic
-             names survive, but the Summary Information stream only accepts an
-             ANSI code page (LGHT0349), so it uses Windows-1256 (ANSI Arabic). -->
+        <!-- The MSI string pool is UTF-8 so Arabic names survive, but the
+             Summary Information stream only accepts an ANSI code page
+             (LGHT0349). candle rejects a localization variable here
+             (CNDL0276), so the database code page stays a literal. -->
         <Package Id="*"
                  Keywords="Installer"
                  InstallerVersion="450"
