@@ -20,6 +20,8 @@
 | سياسة إرسال الحملات | `src/operations/campaignSafety.ts` | منع الإرسال افتراضياً |
 | سياسة أفعال الأجهزة | `src/operations/devicePolicy.ts` | منع أي تحكم عن بعد غير موثّق |
 | نطاقات زمنية | `src/operations/dateRange.ts` | فلاتر تقارير مُتحققة |
+| فلتر نطاق التقرير | `src/operations/reportRange.ts` + `ReportRangeFilter.vue` | تحقق محلي، فترات جاهزة/مخصصة، بلا بيانات |
+| سياسة وصول الأجهزة | `DeviceAccessPolicy.vue` | أربعة إجراءات موثقة فقط، رفض التحكم عن بعد |
 | إعادة المحاولة | `src/operations/retry.ts` | إعادة محاولة القراءات العابرة فقط |
 | تحصين النقل | `src/api/config.ts` | HTTPS إلزامي ورفض credentials (S3) |
 | تعتيم النصوص | `src/lib/redaction.ts` | إخفاء الأسرار داخل القيم النصية (S4) |
