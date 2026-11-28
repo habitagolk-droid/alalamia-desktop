@@ -60,4 +60,33 @@ describe('operations readiness panel', () => {
     expect(reports.text()).toContain(messages['op.reports.export'])
     expect(reports.text()).toContain(messages['readiness.optional'])
   })
+
+  it('summarises required contracts with an accessible progress value', async () => {
+    const rendered = await renderApp('/conversations')
+    wrapper = rendered.wrapper
+
+    const overall = wrapper.get('[data-testid="readiness-overall"]')
+    expect(overall.text()).toContain(messages['readiness.overallSummary'].replace('{registered}', '0').replace('{total}', '5'))
+    expect(wrapper.get('[data-testid="readiness-conversations-count"]').text()).toBe(
+      messages['readiness.moduleSummary'].replace('{registered}', '0').replace('{total}', '5'),
+    )
+
+    const progress = wrapper.get('[role="progressbar"]')
+    expect(progress.attributes('aria-valuenow')).toBe('0')
+    expect(progress.attributes('aria-valuemax')).toBe('5')
+    expect(progress.attributes('aria-valuemin')).toBe('0')
+    expect(progress.attributes('aria-label')).toBe(messages['readiness.progressLabel'])
+  })
+
+  it('gives every readiness section an accessible name from its heading', async () => {
+    const rendered = await renderApp('/settings')
+    wrapper = rendered.wrapper
+
+    for (const moduleKey of ['settings', 'devices', 'security'] as const) {
+      const section = wrapper.get(`[data-testid="readiness-${moduleKey}"]`)
+      const headingId = section.attributes('aria-labelledby')
+      expect(headingId).toBeTruthy()
+      expect(wrapper.get(`#${headingId}`).text().trim().length).toBeGreaterThan(0)
+    }
+  })
 })

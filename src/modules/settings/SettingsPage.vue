@@ -4,6 +4,7 @@ import Card from 'primevue/card'
 import Tag from 'primevue/tag'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import OperationsReadinessPanel from '@/components/operations/OperationsReadinessPanel.vue'
+import DeviceAccessPolicy from '@/components/operations/DeviceAccessPolicy.vue'
 import { useI18n } from '@/composables/useI18n'
 import { useConnectionState } from '@/composables/useConnectionState'
 import { apiEnv } from '@/api'
@@ -116,5 +117,6 @@ const localeOptions = [
     </Card>
 
     <OperationsReadinessPanel :modules="operationsModules" />
+    <DeviceAccessPolicy />
   </div>
 </template>

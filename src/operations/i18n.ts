@@ -14,7 +14,6 @@ const ar = {
     'تعرض هذه اللوحة حالة العقود المسجّلة فعلياً في سجل العقود المثبتة. لا تُعرض بيانات تشغيلية ولا أرقام تقديرية.',
   'readiness.ready': 'جاهز',
   'readiness.blocked': 'محجوب — عقود غير مسجّلة',
-  'readiness.missingSummary': 'عمليات مطلوبة غير مسجّلة: {count}',
   'readiness.allRegistered': 'كل العمليات المطلوبة مسجّلة',
   'readiness.operation': 'العملية',
   'readiness.status': 'الحالة',
@@ -22,6 +21,9 @@ const ar = {
   'readiness.missing': 'غير مسجّلة',
   'readiness.required': 'مطلوبة',
   'readiness.optional': 'اختيارية',
+  'readiness.overallSummary': 'العمليات المطلوبة المسجّلة: {registered} من {total}',
+  'readiness.moduleSummary': 'مسجّل {registered} من {total} عمليات مطلوبة',
+  'readiness.progressLabel': 'تقدّم تسجيل عقود Backend',
   'readiness.handoffNote':
     'لتسجيل العقود يلزم مستند API موثّق من مالك Backend العالمية. التفاصيل في OPERATIONS_HANDOFF.md.',
 
@@ -31,6 +33,21 @@ const ar = {
   'readiness.module.settings': 'إعدادات النظام',
   'readiness.module.devices': 'الأجهزة المكتبية',
   'readiness.module.security': 'الأمان والتكاملات',
+
+  'range.title': 'نطاق التقرير',
+  'range.presetLabel': 'الفترات الجاهزة',
+  'range.preset.today': 'اليوم',
+  'range.preset.last7Days': 'آخر 7 أيام',
+  'range.preset.last30Days': 'آخر 30 يوماً',
+  'range.preset.thisMonth': 'هذا الشهر',
+  'range.from': 'من تاريخ',
+  'range.to': 'إلى تاريخ',
+  'range.selected': 'الفترة المحددة: {from} إلى {to}',
+  'range.noData':
+    'هذا الفلتر يعمل محلياً فقط. لا تُعرض بيانات تقارير حتى تُسجَّل عقود التقارير.',
+  'range.error.invalid-date': 'أدخل تاريخاً صالحاً.',
+  'range.error.order': 'تاريخ البداية يجب أن يسبق تاريخ النهاية.',
+  'range.error.too-long': 'المدة تتجاوز 366 يوماً.',
 
   'op.conversations.list': 'قائمة المحادثات',
   'op.conversations.messages': 'سجل الرسائل',
@@ -64,6 +81,15 @@ const ar = {
 
   'op.integrations.status': 'حالة التكاملات',
   'op.audit.events': 'سجل أحداث التدقيق',
+
+  'device.policy.title': 'سياسة إدارة الأجهزة',
+  'device.policy.body':
+    'تُدار الأجهزة المكتبية كسجلات حالة وتفويض فقط. لا تُعرض بيانات أجهزة حتى تُسجَّل عقود الأجهزة.',
+  'device.policy.actionLabel': 'الإجراءات الموثقة فقط',
+  'device.policy.blocked': 'عمليات الأجهزة غير مسجّلة بعد: {count}. لا يمكن عرض أو تعديل أي جهاز.',
+  'device.policy.ready': 'عمليات الأجهزة مسجّلة، ويمكن عرض السجلات.',
+  'device.policy.remote':
+    'لا يوجد أي تحكم عن بعد أو تنفيذ أوامر على الجهاز؛ هذه الأفعال غير موثقة ومرفوضة.',
 } as const
 
 export type OperationsMessageKey = keyof typeof ar
@@ -74,7 +100,6 @@ const en: Record<OperationsMessageKey, string> = {
     'This panel shows the real state of registered contracts in the verified registry. No operational data or estimated figures are displayed.',
   'readiness.ready': 'Ready',
   'readiness.blocked': 'Blocked — contracts not registered',
-  'readiness.missingSummary': 'Required operations not registered: {count}',
   'readiness.allRegistered': 'All required operations are registered',
   'readiness.operation': 'Operation',
   'readiness.status': 'Status',
@@ -82,6 +107,9 @@ const en: Record<OperationsMessageKey, string> = {
   'readiness.missing': 'Not registered',
   'readiness.required': 'Required',
   'readiness.optional': 'Optional',
+  'readiness.overallSummary': 'Required operations registered: {registered} of {total}',
+  'readiness.moduleSummary': '{registered} of {total} required operations registered',
+  'readiness.progressLabel': 'Backend contract registration progress',
   'readiness.handoffNote':
     'Registering contracts requires a documented API from the Alalamia backend owner. See OPERATIONS_HANDOFF.md.',
 
@@ -91,6 +119,21 @@ const en: Record<OperationsMessageKey, string> = {
   'readiness.module.settings': 'System settings',
   'readiness.module.devices': 'Desktop devices',
   'readiness.module.security': 'Security & integrations',
+
+  'range.title': 'Report range',
+  'range.presetLabel': 'Preset periods',
+  'range.preset.today': 'Today',
+  'range.preset.last7Days': 'Last 7 days',
+  'range.preset.last30Days': 'Last 30 days',
+  'range.preset.thisMonth': 'This month',
+  'range.from': 'From date',
+  'range.to': 'To date',
+  'range.selected': 'Selected period: {from} to {to}',
+  'range.noData':
+    'This filter runs locally only. No report data is shown until report contracts are registered.',
+  'range.error.invalid-date': 'Enter a valid date.',
+  'range.error.order': 'The start date must be before the end date.',
+  'range.error.too-long': 'The period exceeds 366 days.',
 
   'op.conversations.list': 'Conversation list',
   'op.conversations.messages': 'Message history',
@@ -124,6 +167,16 @@ const en: Record<OperationsMessageKey, string> = {
 
   'op.integrations.status': 'Integration status',
   'op.audit.events': 'Audit event log',
+
+  'device.policy.title': 'Device management policy',
+  'device.policy.body':
+    'Desktop devices are managed as status and authorization records only. No device data is shown until device contracts are registered.',
+  'device.policy.actionLabel': 'Documented actions only',
+  'device.policy.blocked':
+    'Device operations are not registered yet: {count}. No device can be listed or changed.',
+  'device.policy.ready': 'Device operations are registered; records can be listed.',
+  'device.policy.remote':
+    'There is no remote control or command execution on the device; those actions are undocumented and rejected.',
 }
 
 export const operationsDictionaries: Readonly<
