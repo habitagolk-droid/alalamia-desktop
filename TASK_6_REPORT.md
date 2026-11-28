@@ -109,7 +109,7 @@ count after typing: 3      ← الكتابة في البحث لا تُغيّر 
 | --- | --- |
 | Frontend (typecheck + build) | ✅ success |
 | Rust (fmt + clippy + test) | ✅ success |
-| Windows MSI build | ⏳ قيد التشغيل عند كتابة السطر — لا تغيير في Rust |
+| Windows MSI build | ✅ success — أُكِّد لاحقاً: artifact `alalamia-desktop-msi` بحجم 3,658,004 بايت، وكل خطوات البناء والرفع ناجحة (راجع `CORE_TASK_7_REPORT.md` §2) |
 
 ## 9. الحالة التالية
 
