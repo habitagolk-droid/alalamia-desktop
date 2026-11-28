@@ -18,9 +18,20 @@ export function redact(value: unknown, depth = 0): unknown {
   return redactInternal(value, depth, new WeakSet<object>())
 }
 
+const BEARER_TOKEN = /\b(Bearer\s+)[A-Za-z0-9._~+/=-]{8,}/gi
+const SECRET_ASSIGNMENT =
+  /\b(password|passwd|secret|token|access_token|refresh_token|api[_-]?key|authorization)=([^&\s,;]+)/gi
+
+function redactString(value: string): string {
+  const normalized = /^(?:https?|wss?):\/\//i.test(value) ? redactUrl(value) : value
+  return normalized
+    .replace(BEARER_TOKEN, `$1${REDACTED}`)
+    .replace(SECRET_ASSIGNMENT, `$1=${REDACTED}`)
+}
+
 function redactInternal(value: unknown, depth: number, seen: WeakSet<object>): unknown {
   if (value === null || value === undefined) return value
-  if (typeof value === 'string') return value
+  if (typeof value === 'string') return redactString(value)
   if (typeof value === 'number' || typeof value === 'boolean') return value
   if (typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint') {
     return String(value)
@@ -56,6 +67,7 @@ export function redactUrl(url: string): string {
     parsed.username = ''
     parsed.password = ''
     parsed.search = ''
+    parsed.hash = ''
     return parsed.toString()
   } catch {
     return REDACTED_URL

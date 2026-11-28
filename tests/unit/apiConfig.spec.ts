@@ -32,6 +32,22 @@ describe('readApiEnv', () => {
     expect(wrongProtocol.issues).toHaveLength(1)
   })
 
+  it('rejects insecure remote transports and embedded credentials', () => {
+    const remoteHttp = readApiEnv({ [API_BASE_URL_ENV]: 'http://api.alalamia.example' })
+    expect(remoteHttp.baseUrl).toBeNull()
+    expect(remoteHttp.issues).toHaveLength(1)
+
+    const credentials = readApiEnv({
+      [API_BASE_URL_ENV]: 'https://user:pass@api.alalamia.example',
+    })
+    expect(credentials.baseUrl).toBeNull()
+    expect(credentials.issues).toHaveLength(1)
+
+    const local = readApiEnv({ [API_BASE_URL_ENV]: 'http://localhost:8787' })
+    expect(local.baseUrl).toBe('http://localhost:8787')
+    expect(local.issues).toEqual([])
+  })
+
   it('validates the timeout range and falls back to the default', () => {
     expect(readApiEnv({ [API_TIMEOUT_ENV]: '5000' }).timeoutMs).toBe(5000)
     expect(readApiEnv({ [API_TIMEOUT_ENV]: 'abc' }).timeoutMs).toBe(DEFAULT_TIMEOUT_MS)

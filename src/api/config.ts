@@ -26,8 +26,15 @@ export function readApiEnv(source: ApiEnvSource): ApiEnvConfig {
   if (rawBaseUrl.length > 0) {
     try {
       const parsed = new URL(rawBaseUrl)
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-        issues.push(`${API_BASE_URL_ENV} must use http or https`)
+      const localHost =
+        parsed.hostname === 'localhost' ||
+        parsed.hostname === '127.0.0.1' ||
+        parsed.hostname === '[::1]'
+      const secure = parsed.protocol === 'https:' || (parsed.protocol === 'http:' && localHost)
+      if (parsed.username.length > 0 || parsed.password.length > 0) {
+        issues.push(`${API_BASE_URL_ENV} must not contain credentials`)
+      } else if (!secure) {
+        issues.push(`${API_BASE_URL_ENV} must use https (http is allowed only for localhost)`)
       } else {
         baseUrl = parsed.toString().replace(/\/+$/, '')
       }

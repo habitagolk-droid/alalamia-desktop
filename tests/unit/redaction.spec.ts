@@ -48,7 +48,22 @@ describe('redact', () => {
     expect(redactUrl('https://user:pass@example.com/orders?token=abc&email=a@b.c')).toBe(
       'https://example.com/orders',
     )
+    expect(redactUrl('https://example.com/orders#access_token=abc')).toBe(
+      'https://example.com/orders',
+    )
     expect(redactUrl('not-a-url')).toBe(REDACTED_URL)
+  })
+
+  it('masks secrets embedded inside string values', () => {
+    const result = redact({
+      endpoint: 'https://api.example.com/orders?token=abc#access_token=xyz',
+      header: 'Bearer abcdefghijklmnop',
+      raw: 'token=abc&page=2',
+    }) as Record<string, string>
+
+    expect(result.endpoint).toBe('https://api.example.com/orders')
+    expect(result.header).toBe(`Bearer ${REDACTED}`)
+    expect(result.raw).toBe(`token=${REDACTED}&page=2`)
   })
 })
 
