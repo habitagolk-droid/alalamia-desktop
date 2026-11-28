@@ -119,14 +119,17 @@
 
 | البند | القيمة |
 | --- | --- |
-| commit التنفيذ | `4547b24` — `fix(data): harden the resource query lifecycle and add a truthful readiness card` |
-| التشغيل | <https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46199114284> |
+| commit التحصين | `4547b24` — `fix(data): harden the resource query lifecycle and add a truthful readiness card` |
+| commit الإتاحة | `8f07c19` — `feat(a11y): announce resource states and link the search hint` |
+| الأساس | `e025ea7` ثم إعادة أساس على `5b849c3` (دفعات توثيق متزامنة من مسار العمليات) بلا force |
 
-| Job | النتيجة |
+| التشغيل | النتيجة |
 | --- | --- |
-| Frontend (typecheck + build) | ✅ success |
-| Rust (fmt + clippy + test) | ✅ success |
-| Windows MSI build | ⏳ لم يُنتظر (لا تغيير في Rust) — يُتحقق في مرحلة البناء الشامل |
+| [46199114284](https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46199114284) | أُلغي تلقائياً بسبب دفعة توثيق متزامنة (Frontend كان ناجحاً) |
+| [46199302926](https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46199302926) | أُلغي تلقائياً للسبب نفسه (Frontend كان ناجحاً) |
+| [46199394134](https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46199394134) على الرأس `5b849c3` | **Frontend ✅ / Rust ✅** (MSI قيد التشغيل) |
+
+الرأس `5b849c3` يحتوي الدفعتين معاً، لذا يمثّل التحقق النهائي لشجرة هذه المهمة. الإلغاءات جاءت من سياسة `concurrency` في CI عند تزامن دفعات التوثيق، لا من فشل اختبار.
 
 ## 8. الدفعة الثانية داخل المهمة: إتاحة الوصول (a11y)
 
