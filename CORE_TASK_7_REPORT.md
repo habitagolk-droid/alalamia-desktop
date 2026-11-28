@@ -74,4 +74,10 @@
 
 ## 6. Git
 
-سيُضاف SHA بعد الدفع.
+| البند | القيمة |
+| --- | --- |
+| commit | `3ceb80e` — `docs(core): lock Core state, prove the MSI build and open the backend queue` |
+| الأساس | `a77273a` |
+| CI (توثيق فقط) | [46201228958](https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46201228958) — Frontend ✅ |
+
+الرأس البرمجي المُثبت والمدعوم بـMSI: **`34b30fd`** (تشغيل `46200531586`). هذا الـcommit توثيقي محض ولا يغيّر أي سلوك.
