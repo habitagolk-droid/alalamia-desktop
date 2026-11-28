@@ -3,12 +3,14 @@ import { computed } from 'vue'
 import Card from 'primevue/card'
 import Tag from 'primevue/tag'
 import PageHeader from '@/components/ui/PageHeader.vue'
+import OperationsReadinessPanel from '@/components/operations/OperationsReadinessPanel.vue'
 import { useI18n } from '@/composables/useI18n'
 import { useConnectionState } from '@/composables/useConnectionState'
 import { apiEnv } from '@/api'
 
 const { t, locale, direction, setLocale } = useI18n()
 const { connection } = useConnectionState()
+const operationsModules = ['settings', 'devices', 'security'] as const
 
 const baseUrlLabel = computed(() =>
   apiEnv.baseUrl ?? t('settings.connection.notConfiguredValue'),
@@ -112,5 +114,7 @@ const localeOptions = [
         </dl>
       </template>
     </Card>
+
+    <OperationsReadinessPanel :modules="operationsModules" />
   </div>
 </template>

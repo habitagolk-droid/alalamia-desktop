@@ -41,12 +41,14 @@ MSI output: `src-tauri/target/release/bundle/msi/*.msi` (ar-SA + en-US).
 - Adding a locale key means adding it to BOTH `ar.ts` and `en.ts` (`MessageKey` derives from `ar.ts`).
 - Only flip `availability` from `placeholder` to `available` after the module reads real backend data and its tests pass.
 
-## Current blocking state (as of 2026-11-28, main @ 1cadf53)
+## Current blocking state (as of 2026-11-28)
 
 - No Alalamia backend API contract (no OpenAPI, no docs, no staging host) exists anywhere accessible.
 - Auth/session, employees/roles, devices, notifications, campaigns, reports APIs are all absent.
 - Orders/products/customers modules are still placeholders.
 - CSP in `src-tauri/tauri.conf.json` blocks external hosts (`connect-src 'self' ipc:`).
+- Operations foundation exists in `src/operations/`: contract requirement catalog, readiness evaluator, operations i18n namespace, date-range helper, campaign-send policy, device-action policy, GET-only retry. The readiness panel is wired into conversations/marketing/reports/settings pages.
+- Shared-file change requests are tracked in `OPERATIONS_HANDOFF.md`; none applied yet.
 - See `OPERATIONS_ROADMAP.md` (gates, contract request matrix, expected files) and `OPERATIONS_ANALYSIS_REPORT.md` (evidence).
 
 ## Architecture map
