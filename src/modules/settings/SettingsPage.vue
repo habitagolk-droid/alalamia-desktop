@@ -43,7 +43,7 @@ const localeOptions = [
             type="button"
             :data-testid="`settings-locale-${option.code}`"
             :aria-pressed="locale === option.code"
-            class="rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
+            class="rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
             :class="
               locale === option.code
                 ? 'border-brand-600 bg-brand-50 text-brand-700'

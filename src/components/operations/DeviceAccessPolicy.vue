@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import Card from 'primevue/card'
 import Tag from 'primevue/tag'
 import { getModuleReadiness } from '@/operations/contracts'
@@ -8,6 +8,7 @@ import { useOperationsI18n, type OperationsMessageKey } from '@/operations/i18n'
 
 const { t } = useOperationsI18n()
 const readiness = computed(() => getModuleReadiness('devices'))
+const actionsHeadingId = useId()
 
 const ACTION_LABELS: Readonly<Record<DocumentedDeviceAction, OperationsMessageKey>> = {
   list: 'op.devices.list',
@@ -35,20 +36,26 @@ const ACTION_ICONS: Readonly<Record<DocumentedDeviceAction, string>> = {
       <div class="mt-4 flex flex-wrap items-center gap-3">
         <Tag
           data-testid="device-policy-state"
-          :value="t(readiness.ready ? 'readiness.ready' : 'readiness.blocked')"
-          :severity="readiness.ready ? 'success' : 'warn'"
+          :value="t(readiness.contractsReady ? 'readiness.contractsRegistered' : 'readiness.blocked')"
+          :severity="readiness.contractsReady ? 'success' : 'warn'"
         />
         <p data-testid="device-policy-blocked" class="text-xs leading-5 text-slate-500">
           {{
-            readiness.ready
+            readiness.contractsReady
               ? t('device.policy.ready')
               : t('device.policy.blocked', { count: readiness.missingRequired.length })
           }}
         </p>
       </div>
 
-      <p class="mt-4 text-xs font-medium text-slate-500">{{ t('device.policy.actionLabel') }}</p>
-      <ul data-testid="device-actions" class="mt-2 grid gap-2 sm:grid-cols-2">
+      <p :id="actionsHeadingId" class="mt-4 text-xs font-medium text-slate-500">
+        {{ t('device.policy.actionLabel') }}
+      </p>
+      <ul
+        data-testid="device-actions"
+        :aria-labelledby="actionsHeadingId"
+        class="mt-2 grid gap-2 sm:grid-cols-2"
+      >
         <li
           v-for="action in DOCUMENTED_DEVICE_ACTIONS"
           :key="action"

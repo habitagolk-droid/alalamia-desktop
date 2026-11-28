@@ -92,4 +92,11 @@ describe('date range validation', () => {
       valid: true,
     })
   })
+
+  it('falls back to the default maximum for a non-finite or non-positive limit', () => {
+    const from = new Date(2026, 0, 1)
+    const to = new Date(2026, 0, 3)
+    expect(validateDateRange(from, to, Number.NaN)).toEqual({ valid: true })
+    expect(validateDateRange(from, to, 0)).toEqual({ valid: true })
+  })
 })

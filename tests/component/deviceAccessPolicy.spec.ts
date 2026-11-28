@@ -30,6 +30,11 @@ describe('device access policy', () => {
     expect(wrapper.findAll('[data-testid^="device-action-"]')).toHaveLength(4)
     expect(wrapper.find('[data-testid="device-action-remote"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="device-action-execute"]').exists()).toBe(false)
+
+    const actions = wrapper.get('[data-testid="device-actions"]')
+    const headingId = actions.attributes('aria-labelledby')
+    expect(headingId).toBeTruthy()
+    expect(wrapper.get(`#${headingId}`).text()).toBe(ar['device.policy.actionLabel'])
     expect(wrapper.get('[data-testid="device-policy-remote"]').text()).toBe(
       ar['device.policy.remote'],
     )

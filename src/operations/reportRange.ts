@@ -8,7 +8,7 @@ import {
   type DateRangePreset,
 } from './dateRange'
 
-export type ReportRangePreset = Exclude<DateRangePreset, 'custom'>
+export type ReportRangePreset = DateRangePreset
 
 export interface UtcReportRange {
   readonly from: string

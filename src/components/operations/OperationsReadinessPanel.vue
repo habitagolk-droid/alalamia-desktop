@@ -2,7 +2,11 @@
 import { computed } from 'vue'
 import Card from 'primevue/card'
 import Tag from 'primevue/tag'
-import { getAllReadiness, type ModuleReadiness } from '@/operations/contracts'
+import {
+  countRequired,
+  getAllReadiness,
+  summariseReadiness,
+} from '@/operations/contracts'
 import { operationsModuleLabelKey, useOperationsI18n } from '@/operations/i18n'
 import type { OperationsModuleKey } from '@/operations/types'
 
@@ -12,33 +16,7 @@ const props = defineProps<{
 
 const { t } = useOperationsI18n()
 const readiness = computed(() => getAllReadiness(props.modules))
-
-interface RequiredCount {
-  readonly registered: number
-  readonly total: number
-}
-
-function countRequired(entry: ModuleReadiness): RequiredCount {
-  const required = entry.requirements.filter((requirement) => requirement.required)
-  return {
-    registered: required.filter((requirement) => requirement.registered).length,
-    total: required.length,
-  }
-}
-
-const totals = computed<RequiredCount>(() =>
-  readiness.value.reduce(
-    (sum, entry) => {
-      const count = countRequired(entry)
-      return { registered: sum.registered + count.registered, total: sum.total + count.total }
-    },
-    { registered: 0, total: 0 },
-  ),
-)
-
-const progressPercent = computed(() =>
-  totals.value.total === 0 ? 0 : Math.round((totals.value.registered / totals.value.total) * 100),
-)
+const totals = computed(() => summariseReadiness(readiness.value))
 </script>
 
 <template>
@@ -63,12 +41,18 @@ const progressPercent = computed(() =>
           role="progressbar"
           :aria-label="t('readiness.progressLabel')"
           aria-valuemin="0"
-          :aria-valuemax="totals.total"
+          :aria-valuemax="Math.max(1, totals.total)"
           :aria-valuenow="totals.registered"
+          :aria-valuetext="
+            t('readiness.progressValue', {
+              registered: totals.registered,
+              total: totals.total,
+            })
+          "
         >
           <div
             class="h-full rounded-full bg-brand-600 transition-[width] duration-300"
-            :style="{ width: `${progressPercent}%` }"
+            :style="{ width: `${totals.percent}%` }"
           />
         </div>
       </div>
@@ -89,8 +73,8 @@ const progressPercent = computed(() =>
           </h3>
           <Tag
             :data-testid="`readiness-${entry.module}-state`"
-            :value="t(entry.ready ? 'readiness.ready' : 'readiness.blocked')"
-            :severity="entry.ready ? 'success' : 'warn'"
+            :value="t(entry.contractsReady ? 'readiness.contractsRegistered' : 'readiness.blocked')"
+            :severity="entry.contractsReady ? 'success' : 'warn'"
           />
         </div>
 
@@ -99,7 +83,7 @@ const progressPercent = computed(() =>
           class="mt-1 text-xs leading-5 text-slate-500"
         >
           {{
-            entry.ready
+            entry.contractsReady
               ? t('readiness.allRegistered')
               : t('readiness.moduleSummary', {
                 registered: countRequired(entry).registered,

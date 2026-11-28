@@ -76,6 +76,11 @@ describe('operations readiness panel', () => {
     expect(progress.attributes('aria-valuemax')).toBe('5')
     expect(progress.attributes('aria-valuemin')).toBe('0')
     expect(progress.attributes('aria-label')).toBe(messages['readiness.progressLabel'])
+    expect(progress.attributes('aria-valuetext')).toBe(
+      messages['readiness.progressValue']
+        .replace('{registered}', '0')
+        .replace('{total}', '5'),
+    )
   })
 
   it('gives every readiness section an accessible name from its heading', async () => {

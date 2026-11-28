@@ -21,8 +21,9 @@ const PRESETS: readonly { value: ReportRangePreset; labelKey: OperationsMessageK
   { value: 'thisMonth', labelKey: 'range.preset.thisMonth' },
 ]
 
-const initial = selectReportRange('last30Days')
-const now = ref(new Date())
+const initialNow = new Date()
+const initial = selectReportRange('last30Days', initialNow)
+const now = ref(initialNow)
 const preset = ref<ReportRangePreset | 'custom'>('last30Days')
 const fromValue = ref(formatDateInput(initial.from))
 const toValue = ref(formatDateInput(initial.to))
@@ -36,6 +37,15 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (clock !== undefined) clearInterval(clock)
 })
+
+function syncPresetInputs(): void {
+  if (preset.value === 'custom') return
+  const next = selectReportRange(preset.value, now.value)
+  fromValue.value = formatDateInput(next.from)
+  toValue.value = formatDateInput(next.to)
+}
+
+watch(now, syncPresetInputs)
 
 const custom = computed(() => customReportRange(fromValue.value, toValue.value))
 const range = computed<DateRange | null>(() =>
@@ -55,11 +65,16 @@ const summary = computed(() =>
         to: formatDateInput(range.value.to),
       }),
 )
+const rangeKey = computed(() =>
+  range.value === null
+    ? 'invalid'
+    : `${range.value.from.getTime()}-${range.value.to.getTime()}`,
+)
 
-watch(range, (value) => emit('update:range', value), { immediate: true })
+watch(rangeKey, () => emit('update:range', range.value), { immediate: true })
 
 function applyPreset(value: ReportRangePreset): void {
-  const next = selectReportRange(value)
+  const next = selectReportRange(value, now.value)
   fromValue.value = formatDateInput(next.from)
   toValue.value = formatDateInput(next.to)
   preset.value = value
@@ -149,6 +164,8 @@ function onDateInput(edge: 'from' | 'to', event: Event): void {
     <p
       v-if="summary.length > 0"
       data-testid="range-summary"
+      aria-live="polite"
+      aria-atomic="true"
       class="mt-3 font-mono text-xs text-slate-600"
     >
       {{ summary }}

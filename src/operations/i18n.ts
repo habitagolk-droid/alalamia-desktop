@@ -12,20 +12,18 @@ const ar = {
   'readiness.sectionTitle': 'جاهزية تكامل Backend',
   'readiness.explainer':
     'تعرض هذه اللوحة حالة العقود المسجّلة فعلياً في سجل العقود المثبتة. لا تُعرض بيانات تشغيلية ولا أرقام تقديرية.',
-  'readiness.ready': 'جاهز',
+  'readiness.contractsRegistered': 'العقود مسجلة',
   'readiness.blocked': 'محجوب — عقود غير مسجّلة',
   'readiness.allRegistered': 'كل العمليات المطلوبة مسجّلة',
-  'readiness.operation': 'العملية',
-  'readiness.status': 'الحالة',
   'readiness.registered': 'مسجّلة',
   'readiness.missing': 'غير مسجّلة',
-  'readiness.required': 'مطلوبة',
   'readiness.optional': 'اختيارية',
   'readiness.overallSummary': 'العمليات المطلوبة المسجّلة: {registered} من {total}',
   'readiness.moduleSummary': 'مسجّل {registered} من {total} عمليات مطلوبة',
   'readiness.progressLabel': 'تقدّم تسجيل عقود Backend',
+  'readiness.progressValue': 'مسجّل {registered} من {total}',
   'readiness.handoffNote':
-    'لتسجيل العقود يلزم مستند API موثّق من مالك Backend العالمية. التفاصيل في OPERATIONS_HANDOFF.md.',
+    'لتسجيل العقود يلزم مستند API موثّق من مالك Backend العالمية. تسجيل العقد شرط للتنفيذ ولا يفعّل الوحدة. التفاصيل في OPERATIONS_HANDOFF.md.',
 
   'readiness.module.conversations': 'المحادثات وخدمة العملاء',
   'readiness.module.marketing': 'الإشعارات والحملات',
@@ -34,6 +32,21 @@ const ar = {
   'readiness.module.devices': 'الأجهزة المكتبية',
   'readiness.module.security': 'الأمان والتكاملات',
 
+  'campaign.policy.title': 'سياسة إرسال الحملات',
+  'campaign.policy.body':
+    'لا تُرسل حملات حقيقية من التطبيق في هذه المرحلة. تُعرض الضوابط فقط، ولا تُنشأ قنوات أو جمهور أو بيانات حملات.',
+  'campaign.policy.gatesLabel': 'الضوابط المطلوبة قبل أي إرسال',
+  'campaign.policy.blocked': 'الإرسال محجوب: عقود الحملات وقنواتها غير مسجلة، ولا توجد موافقة تشغيلية. النواقص: {count}.',
+  'campaign.policy.ready':
+    'عقود الحملات مسجلة، لكن الإرسال يبقى معطلاً حتى تفعيل الوحدة وموافقة تشغيلية منفصلة.',
+  'campaign.policy.noSend':
+    'لا توجد أزرار إرسال أو معاينة جمهور فعلية. لا تُنشأ بيانات أو قنوات غير موثقة.',
+  'campaign.gate.approval': 'موافقة تشغيلية صريحة',
+  'campaign.gate.production': 'بيئة إنتاج محددة',
+  'campaign.gate.contract': 'عقد إرسال مسجّل',
+  'campaign.gate.channel': 'قناة مفعّلة في تكامل Backend',
+  'campaign.gate.audience': 'جمهور غير فارغ بعدد صحيح',
+  'campaign.gate.schedule': 'جدولة مستقبلية صالحة',
   'range.title': 'نطاق التقرير',
   'range.presetLabel': 'الفترات الجاهزة',
   'range.preset.today': 'اليوم',
@@ -87,7 +100,7 @@ const ar = {
     'تُدار الأجهزة المكتبية كسجلات حالة وتفويض فقط. لا تُعرض بيانات أجهزة حتى تُسجَّل عقود الأجهزة.',
   'device.policy.actionLabel': 'الإجراءات الموثقة فقط',
   'device.policy.blocked': 'عمليات الأجهزة غير مسجّلة بعد: {count}. لا يمكن عرض أو تعديل أي جهاز.',
-  'device.policy.ready': 'عمليات الأجهزة مسجّلة، ويمكن عرض السجلات.',
+  'device.policy.ready': 'عقود الأجهزة مسجّلة. لا تُعرض سجلات حتى تفعيل وحدة الأجهزة.',
   'device.policy.remote':
     'لا يوجد أي تحكم عن بعد أو تنفيذ أوامر على الجهاز؛ هذه الأفعال غير موثقة ومرفوضة.',
 } as const
@@ -98,20 +111,18 @@ const en: Record<OperationsMessageKey, string> = {
   'readiness.sectionTitle': 'Backend integration readiness',
   'readiness.explainer':
     'This panel shows the real state of registered contracts in the verified registry. No operational data or estimated figures are displayed.',
-  'readiness.ready': 'Ready',
+  'readiness.contractsRegistered': 'Contracts registered',
   'readiness.blocked': 'Blocked — contracts not registered',
   'readiness.allRegistered': 'All required operations are registered',
-  'readiness.operation': 'Operation',
-  'readiness.status': 'Status',
   'readiness.registered': 'Registered',
   'readiness.missing': 'Not registered',
-  'readiness.required': 'Required',
   'readiness.optional': 'Optional',
   'readiness.overallSummary': 'Required operations registered: {registered} of {total}',
   'readiness.moduleSummary': '{registered} of {total} required operations registered',
   'readiness.progressLabel': 'Backend contract registration progress',
+  'readiness.progressValue': '{registered} of {total} registered',
   'readiness.handoffNote':
-    'Registering contracts requires a documented API from the Alalamia backend owner. See OPERATIONS_HANDOFF.md.',
+    'Registering contracts requires a documented API from the Alalamia backend owner. Registration is a prerequisite for implementation; it does not enable the module. See OPERATIONS_HANDOFF.md.',
 
   'readiness.module.conversations': 'Conversations & customer service',
   'readiness.module.marketing': 'Notifications & campaigns',
@@ -120,6 +131,22 @@ const en: Record<OperationsMessageKey, string> = {
   'readiness.module.devices': 'Desktop devices',
   'readiness.module.security': 'Security & integrations',
 
+  'campaign.policy.title': 'Campaign send policy',
+  'campaign.policy.body':
+    'No real campaigns are sent from the application at this stage. Only the guardrails are shown; no channels, audiences or campaign data are created.',
+  'campaign.policy.gatesLabel': 'Required conditions before any send',
+  'campaign.policy.blocked':
+    'Sending is blocked: campaign and channel contracts are not registered and no operational approval exists. Missing items: {count}.',
+  'campaign.policy.ready':
+    'Campaign contracts are registered, but sending stays disabled until the module is enabled and a separate operational approval is granted.',
+  'campaign.policy.noSend':
+    'There are no send buttons or real audience previews. No undocumented data or channels are created.',
+  'campaign.gate.approval': 'Explicit operational approval',
+  'campaign.gate.production': 'A designated production environment',
+  'campaign.gate.contract': 'A registered send contract',
+  'campaign.gate.channel': 'A channel enabled in the Backend integration',
+  'campaign.gate.audience': 'A non-empty audience with a valid integer count',
+  'campaign.gate.schedule': 'A valid future schedule',
   'range.title': 'Report range',
   'range.presetLabel': 'Preset periods',
   'range.preset.today': 'Today',
@@ -174,7 +201,7 @@ const en: Record<OperationsMessageKey, string> = {
   'device.policy.actionLabel': 'Documented actions only',
   'device.policy.blocked':
     'Device operations are not registered yet: {count}. No device can be listed or changed.',
-  'device.policy.ready': 'Device operations are registered; records can be listed.',
+  'device.policy.ready': 'Device contracts are registered. No records are shown until the device module is enabled.',
   'device.policy.remote':
     'There is no remote control or command execution on the device; those actions are undocumented and rejected.',
 }

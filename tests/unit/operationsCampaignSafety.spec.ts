@@ -45,9 +45,18 @@ describe('campaign send policy', () => {
       allowed: false,
       reason: 'empty-audience',
     })
-    expect(evaluateCampaignSend({ ...READY, recipientCount: Number.NaN })).toEqual({
+    for (const recipientCount of [Number.NaN, Number.POSITIVE_INFINITY, 1.5]) {
+      expect(evaluateCampaignSend({ ...READY, recipientCount })).toEqual({
+        allowed: false,
+        reason: 'empty-audience',
+      })
+    }
+  })
+
+  it('denies an invalid schedule date instead of treating it as upcoming', () => {
+    expect(evaluateCampaignSend({ ...READY, scheduledAt: new Date('invalid') })).toEqual({
       allowed: false,
-      reason: 'empty-audience',
+      reason: 'invalid-schedule',
     })
   })
 

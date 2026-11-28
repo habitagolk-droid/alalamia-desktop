@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import ReportRangeFilter from '@/components/operations/ReportRangeFilter.vue'
@@ -13,6 +14,7 @@ let wrapper: VueWrapper | undefined
 afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
+  vi.useRealTimers()
 })
 
 function mountFilter(locale: 'ar' | 'en' = 'ar'): VueWrapper {
@@ -93,5 +95,66 @@ describe('report range filter', () => {
     expect(text).toContain(operationsDictionaries.en['range.noData'])
     expect(text).not.toContain(ar['range.title'])
     expect(wrapper.findAll('input[type="date"]')).toHaveLength(2)
+  })
+})
+
+describe('report range filter clock consistency', () => {
+  it('keeps preset input dates aligned with the preset after midnight', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 0, 31, 23, 59, 30))
+    wrapper = mountFilter()
+
+    const inputs = wrapper.findAll('input[type="date"]')
+    expect((inputs[0]!.element as HTMLInputElement).value).toBe('2026-01-02')
+    expect((inputs[1]!.element as HTMLInputElement).value).toBe('2026-01-31')
+
+    vi.setSystemTime(new Date(2026, 1, 1, 0, 0, 10))
+    vi.advanceTimersByTime(60_000)
+    await nextTick()
+
+    expect((inputs[0]!.element as HTMLInputElement).value).toBe('2026-01-03')
+    expect((inputs[1]!.element as HTMLInputElement).value).toBe('2026-02-01')
+    expect(formatDateInput(lastRange(wrapper)!.from)).toBe('2026-01-03')
+    expect(formatDateInput(lastRange(wrapper)!.to)).toBe('2026-02-01')
+  })
+
+  it('does not overwrite a custom range when the clock advances', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 0, 31, 23, 59, 30))
+    wrapper = mountFilter()
+
+    const inputs = wrapper.findAll('input[type="date"]')
+    await inputs[0]!.setValue('2026-01-05')
+    await inputs[1]!.setValue('2026-01-09')
+
+    vi.setSystemTime(new Date(2026, 1, 1, 0, 0, 10))
+    vi.advanceTimersByTime(60_000)
+    await nextTick()
+
+    expect((inputs[0]!.element as HTMLInputElement).value).toBe('2026-01-05')
+    expect((inputs[1]!.element as HTMLInputElement).value).toBe('2026-01-09')
+  })
+
+  it('does not re-emit an unchanged range on every clock tick', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 0, 31, 10, 0, 0))
+    wrapper = mountFilter()
+
+    const before = wrapper.emitted('update:range')?.length ?? 0
+    vi.advanceTimersByTime(60_000)
+    await nextTick()
+
+    expect(wrapper.emitted('update:range')?.length ?? 0).toBe(before)
+  })
+
+  it('announces the selected range politely and keeps dates LTR', () => {
+    wrapper = mountFilter()
+    const summary = wrapper.get('[data-testid="range-summary"]')
+
+    expect(summary.attributes('aria-live')).toBe('polite')
+    expect(summary.attributes('aria-atomic')).toBe('true')
+    for (const input of wrapper.findAll('input[type="date"]')) {
+      expect(input.attributes('dir')).toBe('ltr')
+    }
   })
 })

@@ -27,6 +27,12 @@ describe('operations messages', () => {
     }
   })
 
+  it('keeps the English dictionary free of Arabic script', () => {
+    for (const [key, value] of Object.entries(operationsDictionaries.en)) {
+      expect(value, key).not.toMatch(/[\u0600-\u06FF]/)
+    }
+  })
+
   it('uses the same interpolation placeholders in both languages', () => {
     const placeholders = (value: string): readonly string[] =>
       (value.match(/\{\w+\}/g) ?? []).sort()

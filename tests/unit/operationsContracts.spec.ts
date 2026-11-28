@@ -6,11 +6,13 @@ import {
   type EndpointContract,
 } from '@/api/contracts'
 import {
+  countRequired,
   getAllReadiness,
   getModuleReadiness,
   isOperationRegistered,
   MODULE_REQUIREMENTS,
   OPERATIONS_MODULES,
+  summariseReadiness,
   validateRequirementCatalog,
 } from '@/operations/contracts'
 
@@ -37,7 +39,7 @@ describe('operations requirement catalog', () => {
 
     for (const module of OPERATIONS_MODULES) {
       const readiness = getModuleReadiness(module)
-      expect(readiness.ready).toBe(false)
+      expect(readiness.contractsReady).toBe(false)
       expect(readiness.missingRequired.length).toBeGreaterThan(0)
       expect(readiness.requirements.every((requirement) => !requirement.registered)).toBe(true)
     }
@@ -64,7 +66,7 @@ describe('operations readiness evaluation', () => {
       'conversations.setStatus',
       'conversations.setMode',
     ])
-    expect(readiness.ready).toBe(false)
+    expect(readiness.contractsReady).toBe(false)
   })
 
   it('becomes ready only when every required operation is registered', () => {
@@ -80,7 +82,7 @@ describe('operations readiness evaluation', () => {
     }
 
     const readiness = getModuleReadiness('reports', complete)
-    expect(readiness.ready).toBe(true)
+    expect(readiness.contractsReady).toBe(true)
     expect(readiness.missingRequired).toEqual([])
     // `reports.export` is optional and remains unregistered without blocking readiness.
     const optional = readiness.requirements.find((requirement) => requirement.operation === 'reports.export')
@@ -97,5 +99,55 @@ describe('operations readiness evaluation', () => {
   it('evaluates only the requested modules', () => {
     const result = getAllReadiness(['devices'], partial)
     expect(result.map((entry) => entry.module)).toEqual(['devices'])
+  })
+})
+
+describe('operations readiness summary', () => {
+  it('counts required operations only and keeps optional ones out of totals', () => {
+    const reports = getModuleReadiness('reports')
+    const counts = countRequired(reports)
+
+    expect(counts.total).toBe(5)
+    expect(counts.registered).toBe(0)
+    expect(reports.requirements.some((requirement) => !requirement.required)).toBe(true)
+  })
+
+  it('reports zero percent when nothing is required instead of dividing by zero', () => {
+    const empty = {
+      module: 'reports' as const,
+      requirements: [],
+      missingRequired: [],
+      contractsReady: true,
+    }
+
+    expect(summariseReadiness([empty])).toEqual({
+      registered: 0,
+      total: 0,
+      percent: 0,
+      contractsReady: true,
+    })
+  })
+
+  it('uses contractsReady only when every requested module is complete', () => {
+    const blocked = summariseReadiness(getAllReadiness(['reports', 'devices']))
+    expect(blocked.contractsReady).toBe(false)
+    expect(blocked.percent).toBe(0)
+
+    const complete: Partial<Record<ContractKey, EndpointContract>> = {}
+    for (const requirement of MODULE_REQUIREMENTS.reports) {
+      if (!requirement.required) continue
+      complete[requirement.operation as ContractKey] = {
+        method: 'GET',
+        path: `/contracts-under-test/${requirement.operation}`,
+      }
+    }
+
+    const ready = summariseReadiness(getAllReadiness(['reports'], complete))
+    expect(ready).toMatchObject({
+      registered: 5,
+      total: 5,
+      percent: 100,
+      contractsReady: true,
+    })
   })
 })

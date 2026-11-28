@@ -6,6 +6,7 @@ export type CampaignSendBlockReason =
   | 'contract-missing'
   | 'channel-disabled'
   | 'empty-audience'
+  | 'invalid-schedule'
   | 'scheduled-in-past'
 
 export interface CampaignSendContext {
@@ -40,10 +41,13 @@ export function evaluateCampaignSend(context: CampaignSendContext): CampaignSend
   if (!context.channelEnabled) {
     return { allowed: false, reason: 'channel-disabled' }
   }
-  if (!Number.isFinite(context.recipientCount) || context.recipientCount <= 0) {
+  if (!Number.isInteger(context.recipientCount) || context.recipientCount <= 0) {
     return { allowed: false, reason: 'empty-audience' }
   }
   if (context.scheduledAt !== undefined) {
+    if (Number.isNaN(context.scheduledAt.getTime())) {
+      return { allowed: false, reason: 'invalid-schedule' }
+    }
     const now = context.now ?? new Date()
     if (context.scheduledAt.getTime() < now.getTime()) {
       return { allowed: false, reason: 'scheduled-in-past' }

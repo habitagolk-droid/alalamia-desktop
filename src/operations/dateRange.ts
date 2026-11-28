@@ -1,4 +1,4 @@
-export type DateRangePreset = 'today' | 'last7Days' | 'last30Days' | 'thisMonth' | 'custom'
+export type DateRangePreset = 'today' | 'last7Days' | 'last30Days' | 'thisMonth'
 
 export interface DateRange {
   readonly from: Date
@@ -43,7 +43,7 @@ export function inclusiveDaySpan(from: Date, to: Date): number {
 }
 
 export function resolveDateRange(
-  preset: Exclude<DateRangePreset, 'custom'>,
+  preset: DateRangePreset,
   now: Date = new Date(),
 ): DateRange {
   switch (preset) {
@@ -69,7 +69,8 @@ export function validateDateRange(
   if (from.getTime() > to.getTime()) {
     return { valid: false, issue: 'order' }
   }
-  if (inclusiveDaySpan(from, to) > Math.max(1, Math.floor(maxDays))) {
+  const limit = Number.isFinite(maxDays) && maxDays >= 1 ? Math.floor(maxDays) : MAX_RANGE_DAYS
+  if (inclusiveDaySpan(from, to) > limit) {
     return { valid: false, issue: 'too-long' }
   }
   return { valid: true }

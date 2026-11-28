@@ -79,7 +79,44 @@ export interface ModuleReadiness {
   readonly module: OperationsModuleKey
   readonly requirements: readonly RequirementReadiness[]
   readonly missingRequired: readonly string[]
-  readonly ready: boolean
+  /** Contract completeness only. It never implies that the feature is implemented. */
+  readonly contractsReady: boolean
+}
+
+export interface RequiredCount {
+  readonly registered: number
+  readonly total: number
+}
+
+export interface ReadinessSummary extends RequiredCount {
+  readonly percent: number
+  readonly contractsReady: boolean
+}
+
+export function countRequired(entry: ModuleReadiness): RequiredCount {
+  const required = entry.requirements.filter((requirement) => requirement.required)
+  return {
+    registered: required.filter((requirement) => requirement.registered).length,
+    total: required.length,
+  }
+}
+
+export function summariseReadiness(
+  entries: readonly ModuleReadiness[],
+): ReadinessSummary {
+  const totals = entries.reduce<RequiredCount>(
+    (sum, entry) => {
+      const count = countRequired(entry)
+      return { registered: sum.registered + count.registered, total: sum.total + count.total }
+    },
+    { registered: 0, total: 0 },
+  )
+
+  return {
+    ...totals,
+    percent: totals.total === 0 ? 0 : Math.round((totals.registered / totals.total) * 100),
+    contractsReady: entries.every((entry) => entry.contractsReady),
+  }
 }
 
 export function isOperationRegistered(
@@ -106,7 +143,7 @@ export function getModuleReadiness(
     module,
     requirements,
     missingRequired,
-    ready: missingRequired.length === 0,
+    contractsReady: missingRequired.length === 0,
   }
 }
 
