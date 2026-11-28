@@ -195,7 +195,18 @@
 
 ## 10. Git و CI
 
-سيُضاف رقم الـ commit النهائي ورابط تشغيل GitHub Actions بعد الدفع.
+| البند | القيمة |
+| --- | --- |
+| commit التنفيذ | `cbf44fe` — `feat(auth): add contract-gated session, permissions and route guard` |
+| commit التقرير | `bfad8d4` — `docs: add Task 2 report` |
+| الأساس | مُعاد على `54c686c` (بلا `--force`) |
+| تشغيل CI الناجح | <https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46194902294> على الرأس `bfad8d4` |
+
+| Job | النتيجة |
+| --- | --- |
+| Frontend (typecheck + build) | ✅ success |
+| Rust (fmt + clippy + test) | ✅ success |
+| Windows MSI build | ✅ success |
 
 ## 11. الخطوة التالية
 
