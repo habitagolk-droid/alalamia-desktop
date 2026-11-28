@@ -43,9 +43,10 @@ SHA المرجعي: `1cadf532d9da9b338ae8405dcf8cf74b7a292664`
 | --- | --- | --- |
 | `46189604199` (سابق، مكتمل) | `36e75ff` | ✅ Frontend + Rust + Windows MSI، والأثر `alalamia-desktop-msi` يحتوي MSI عربي/إنجليزي |
 | `46190374400` (مكتمل) | `60059d6` | ✅ نجح |
-| `46192218134` (الحالي) | `1cadf53` | Frontend ✅ / Rust ✅ / **Windows MSI ⏳ قيد التنفيذ وقت كتابة التقرير** |
+| `46192218134` | `1cadf53` | Frontend ✅ / Rust ✅ / MSI أُلغي خارجياً (cancelled) عند دفع التوثيق، واستُبدل بالتشغيل التالي |
+| `46192497142` (attempt 2) | `e3c7831` (SHA التوثيق) | ✅ Frontend + Rust + Windows MSI، الأثر `alalamia-desktop-msi` = 3,631,413 بايت |
 
-> لا يُعلن نجاح MSI لهذا الـ SHA حتى ينتهي التشغيل؛ الحالة أدناه تُحدَّث عند الاكتمال.
+> التشغيل الأول لـ `e3c7831` أُلغي خارجياً أيضاً (لا بسبب دفع جديد). أُعيد تشغيل الوظائف الفاشلة/الملغاة (attempt 2) واكتمل **بالنجاح**. MSI لهذا الـ SHA مُتحقق في CI.
 
 ### 2.4 الحكم على المهمة صفر
 
@@ -217,4 +218,7 @@ TASK_1_REPORT.md مطابق للواقع: الهيكل، المسارات الث
 
 - لا تغييرات على كود المشروع في هذه المرحلة.
 - الملفات المضافة: `OPERATIONS_ROADMAP.md`، `OPERATIONS_ANALYSIS_REPORT.md`، `AGENTS.md`.
-- سيُوثَّق SHA الـ commit في التقرير النهائي بعد الدفع والتحقق من تطابق البعيد.
+- Commit التوثيق الأساسي: `e3c783124e3bee74db4630512677b6edf5d37d80` — `docs(operations): add operations roadmap and initial analysis`.
+- دُفع الأساس إلى `origin/main` وتُحقّق تطابق SHA المحلي والبعيد عند الدفع. تحديثات هذا التقرير اللاحقة تُدفع فوقه دون تغيير محتواه التقني.
+- CI: Run [`46192497142`](https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46192497142) — Frontend ✅ / Rust ✅ / Windows MSI ✅ (attempt 2)، والأثر `alalamia-desktop-msi` = 3,631,413 بايت.
+- ملاحظة: التشغيل الأول بعد الدفع أُلغي خارجياً؛ أُعيد تشغيل الوظائف الملغاة (attempt 2) ونجحت بالكامل.
