@@ -77,6 +77,11 @@ src-tauri\target\release\bundle\msi\<product>.msi
 - `targets: ["msi"]`
 - `webviewInstallMode: downloadBootstrapper` (يُنزّل WebView2 إذا لم يكن مثبتاً)
 - WiX languages: `ar-SA`, `en-US` عبر ملفات `src-tauri/wix/*.wxl` (تُعرّف `Codepage="utf-8"` حتى يقبل WiX الاسم العربي)
+- قالب WiX مخصّص: `src-tauri/wix/main.wxs` (منسوخ من `tauri-bundler` للإصدار 2.13.0) ويفصل بين ترميزين:
+  - `Product/@Codepage = !(loc.TauriCodepage)` أي `65001` (UTF-8) لقاعدة بيانات MSI، فتبقى الأحرف العربية سليمة.
+  - `Package/@SummaryCodepage = 1256` (ANSI عربي) لأن Summary Information لا يقبل `65001` (خطأ LGHT0349)، و`1256` يحفظ العربية في بيانات الملخّص أيضاً.
+
+  عند ترقية `@tauri-apps/cli` يجب إعادة مزامنة القالب مع `crates/tauri-bundler/src/bundle/windows/msi/main.wxs` من الوسم المطابق، مع إبقاء هذين السطرين.
 
 التثبيت غير موقّع رقمياً؛ لإصدار إنتاج موقّع يجب إعداد شهادة توقيع خارج المستودع (لا تُخزَّن أي سرية هنا).
 
