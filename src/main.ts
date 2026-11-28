@@ -6,10 +6,12 @@ import Aura from '@primevue/themes/aura'
 import 'primeicons/primeicons.css'
 import './style.css'
 import App from './App.vue'
+import { createAppRouter } from './router'
 
 const app = createApp(App)
 
 app.use(createPinia())
+app.use(createAppRouter())
 app.use(VueQueryPlugin)
 app.use(PrimeVue, {
   ripple: true,

@@ -1,0 +1,79 @@
+import { createRouter, createWebHashHistory, type RouteRecordRaw, type Router, type RouterHistory } from 'vue-router'
+import type { MessageKey } from '@/locales'
+import type { ModuleAvailability, ModuleKey } from '@/types/navigation'
+import DashboardPage from '@/modules/dashboard/DashboardPage.vue'
+import OrdersPage from '@/modules/orders/OrdersPage.vue'
+import ProductsPage from '@/modules/products/ProductsPage.vue'
+import CustomersPage from '@/modules/customers/CustomersPage.vue'
+import ConversationsPage from '@/modules/conversations/ConversationsPage.vue'
+import MarketingPage from '@/modules/marketing/MarketingPage.vue'
+import ReportsPage from '@/modules/reports/ReportsPage.vue'
+import SettingsPage from '@/modules/settings/SettingsPage.vue'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    titleKey: MessageKey
+    moduleKey: ModuleKey
+    availability: ModuleAvailability
+  }
+}
+
+export const routes: readonly RouteRecordRaw[] = [
+  {
+    path: '/',
+    name: 'dashboard',
+    component: DashboardPage,
+    meta: { titleKey: 'page.dashboard.title', moduleKey: 'dashboard', availability: 'available' },
+  },
+  {
+    path: '/orders',
+    name: 'orders',
+    component: OrdersPage,
+    meta: { titleKey: 'page.orders.title', moduleKey: 'orders', availability: 'placeholder' },
+  },
+  {
+    path: '/products',
+    name: 'products',
+    component: ProductsPage,
+    meta: { titleKey: 'page.products.title', moduleKey: 'products', availability: 'placeholder' },
+  },
+  {
+    path: '/customers',
+    name: 'customers',
+    component: CustomersPage,
+    meta: { titleKey: 'page.customers.title', moduleKey: 'customers', availability: 'placeholder' },
+  },
+  {
+    path: '/conversations',
+    name: 'conversations',
+    component: ConversationsPage,
+    meta: { titleKey: 'page.conversations.title', moduleKey: 'conversations', availability: 'placeholder' },
+  },
+  {
+    path: '/marketing',
+    name: 'marketing',
+    component: MarketingPage,
+    meta: { titleKey: 'page.marketing.title', moduleKey: 'marketing', availability: 'placeholder' },
+  },
+  {
+    path: '/reports',
+    name: 'reports',
+    component: ReportsPage,
+    meta: { titleKey: 'page.reports.title', moduleKey: 'reports', availability: 'placeholder' },
+  },
+  {
+    path: '/settings',
+    name: 'settings',
+    component: SettingsPage,
+    meta: { titleKey: 'page.settings.title', moduleKey: 'settings', availability: 'available' },
+  },
+  { path: '/:pathMatch(.*)*', redirect: '/' },
+]
+
+export function createAppRouter(history: RouterHistory = createWebHashHistory()): Router {
+  return createRouter({
+    history,
+    routes: routes as RouteRecordRaw[],
+    scrollBehavior: () => ({ top: 0 }),
+  })
+}
