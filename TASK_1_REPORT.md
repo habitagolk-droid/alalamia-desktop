@@ -117,10 +117,10 @@ api/transport.ts  ← fetch (الإنتاج)  |  api/testing/mockTransport.ts (�
 
 | الأمر | النتيجة |
 | --- | --- |
-| `npm ci` | ✅ (153 حزمة في تثبيت المهمة 0؛ ثم `npm install` للحزم الجديدة فقط) |
+| `npm ci` | ✅ تثبيت نظيف كامل من `package-lock.json` بعد حذف `node_modules` |
 | `npm run typecheck` | ✅ بدون أخطاء (الكود + الاختبارات) |
-| `npm run test` | ✅ 43/43 |
-| `npm run build` | ✅ 343 وحدة، `dist/` 338.72 kB JS |
+| `npm run test` | ✅ 10 ملفات، 43/43 |
+| `npm run build` | ✅ 343 وحدة، `dist/` ≈ 338 kB JS |
 | `cargo check --all-targets` | ✅ |
 | `cargo test` | ✅ 3/3 |
 | `cargo clippy --all-targets -- -D warnings` | ✅ |
@@ -144,8 +144,18 @@ api/transport.ts  ← fetch (الإنتاج)  |  api/testing/mockTransport.ts (�
 
 ## 9. Git و CI
 
-- شجرة العمل نظيفة قبل التغييرات.
-- سيُضاف رقم الـ commit النهائي ورابط تشغيل GitHub Actions الناجح بعد الدفع.
+- شجرة العمل كانت نظيفة قبل التغييرات، وبقيت متزامنة مع `origin/main` بعد الدفع.
+- **commit المهمة:** `1cadf53` — `feat(shell): add ERP navigation shell and API client foundation`
+- **تشغيل GitHub Actions الناجح:** <https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46192497142>
+  على الرأس `e3c7831` (يضم commit المهمة + إضافة توثيقية من مسار العمليات).
+
+| Job | النتيجة | دليل |
+| --- | --- | --- |
+| Frontend (typecheck + build) | ✅ success | سجل CI: `Test Files 10 passed`, `Tests 43 passed` ثم بناء Vite |
+| Rust (fmt + clippy + test) | ✅ success | `test result: ok. 3 passed; 0 failed` |
+| Windows MSI build | ✅ success | أثر `alalamia-desktop-msi` بحجم 3,631,413 بايت |
+
+ملاحظة: التشغيل الأول (46192218134) أُلغي في وظيفة Windows MSI، ولم يكن فشلاً في البناء؛ دفعة توثيقية متزامنة من مسار العمليات على `main` أطلقت تشغيلاً أحدث، وسياسة `concurrency: cancel-in-progress` ألغت الأقدم. أُعيد التشغيل على الرأس الحالي ونجح بالكامل (الجدول أعلاه).
 
 ## 10. الخطوة التالية المقترحة
 
