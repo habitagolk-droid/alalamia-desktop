@@ -91,3 +91,21 @@
 **ما زال محجوباً:** كل مؤشرات التقارير والتصدير؛ لا عقود `reports.*` ولا بيانات مصدر.
 
 **Commit:** `2c1d300e2758b70c89bf97c9209f80a8ae26059c` — ✅ CI `46198370565` على `180d9f4` (Frontend + Rust + Windows MSI).
+
+## 10. Phase 2 — ثبات فلتر التقارير (2026-11-28)
+
+**ما تم فعلياً:**
+
+- الفترات الجاهزة تُزامن حقلي التاريخ عند تغير اليوم (بعد منتصف الليل)، بينما لا تُستبدل الفترة المخصصة.
+- `update:range` لا يُعاد إصداره عند نبضة الدقيقة إذا لم يتغير النطاق الفعلي.
+- أُضيف `aria-live="polite"` و`aria-atomic="true"` لملخص النطاق، مع إبقاء حقول التاريخ `dir="ltr"`.
+- حُصّن `validateDateRange` عند تمرير `maxDays` غير صالح (NaN/0) ليعود إلى الحد الافتراضي 366 بدل تعطيل فحص الطول.
+- نُظّف نوع `DateRangePreset` بإزالة `custom` منه (المخصص حالة واجهة لا فترة).
+
+**الملفات:** `src/operations/dateRange.ts`، `src/operations/reportRange.ts`، `src/components/operations/ReportRangeFilter.vue`، `tests/unit/operationsDateRange.spec.ts`، `tests/component/reportRangeFilter.spec.ts`.
+
+**الاختبارات:** 11 اختبار وحدة للفترات، 9 اختبارات مكوّن للفلتر (منها 4 جديدة: منتصف الليل، الحفاظ على المخصص، عدم الإصدار المتكرر، ARIA/LTR). الحزمة 37/227.
+
+**ما لم يُنفذ:** لا مؤشرات ولا رسوم ولا تصدير؛ لا عقود `reports.*` ولا بيانات مصدر.
+
+**Commit التشغيل:** `b41db2e0ceec0ab9390d28bfa9fb598df93b7c02` — مدمج في `34b30fdef234e69f4a7d3516d8cdf3871a475427` — CI `46200531586` ✅ (Frontend + Rust + Windows MSI؛ النتيجة الكاملة في `TASK_12_REPORT.md`).

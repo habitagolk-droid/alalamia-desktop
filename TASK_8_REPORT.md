@@ -83,3 +83,20 @@
 ## 8. الخطوة التالية
 
 بعد G1 + G4 (عقد الحملات وحالة القنوات): بناء صندوق الإشعارات أولاً، ثم مسودات الحملات ومعاينة الجمهور (بلا إرسال)، ثم الإرسال فقط بعد G7.
+
+## 9. Phase 2 — سياسة إرسال الحملات (2026-11-28)
+
+**ما تم فعلياً:**
+
+- أُضيف `CampaignSendPolicy.vue` إلى صفحة التسويق: يعرض ستة ضوابط فعلية قبل أي إرسال (موافقة تشغيلية، إنتاج، عقد، قناة، جمهور، جدولة)، وحالة محجوبة مشتقة من سجل العقود.
+- النص يصرح بأنه لا توجد أزرار إرسال أو معاينة جمهور، ولا تُنشأ قنوات أو بيانات.
+- حُصّن `evaluateCampaignSend`: يرفض عدد الجمهور الكسري/غير المنتهي (يجب عدد صحيح موجب)، ويرفض `scheduledAt` غير صالح بدل اعتباره مستقبلاً.
+- لا تُعرض أي قناة SMS/WhatsApp/Email/FCM لأن `integrations.messagingStatus` غير مسجل.
+
+**الملفات:** `src/components/operations/CampaignSendPolicy.vue`، `src/modules/marketing/MarketingPage.vue`، `src/operations/campaignSafety.ts`، `src/operations/i18n.ts`، `src/operations/contracts.ts`، `tests/component/campaignSendPolicy.spec.ts`، `tests/unit/operationsCampaignSafety.spec.ts`.
+
+**الاختبارات:** 3 اختبارات مكوّن للسياسة (حالة، ستة ضوابط، غياب أزرار/نماذج/جداول، إنجليزية بلا عربية)، و8 اختبارات وحدة للسياسة. الحزمة 37/227.
+
+**ما لم يُنفذ:** صندوق الإشعارات، الحملات، الجمهور، الجدولة، القنوات، النتائج، وأي إرسال حقيقي.
+
+**Commit التشغيل:** `b41db2e0ceec0ab9390d28bfa9fb598df93b7c02` — مدمج في `34b30fdef234e69f4a7d3516d8cdf3871a475427` — CI `46200531586` ✅ (Frontend + Rust + Windows MSI؛ النتيجة الكاملة في `TASK_12_REPORT.md`).

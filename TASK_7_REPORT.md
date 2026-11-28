@@ -98,3 +98,20 @@
 **ما زال محجوباً:** القائمة/التفاصيل/الرسائل/الإسناد/تغيير الحالة/التحويل AI↔بشري/القنوات/Realtime. لا عقد ولا تعدادات موثقة.
 
 **Commit:** `2c1d300e2758b70c89bf97c9209f80a8ae26059c` — ✅ CI `46198370565` على `180d9f4` (Frontend + Rust + Windows MSI).
+
+## 10. Phase 2 — تحصين حالة المحادثات (2026-11-28)
+
+**ما تم فعلياً:**
+
+- فُصل معنى اكتمال العقود عن جاهزية الميزة: `ModuleReadiness.ready` أصبح `contractsReady`، والواجهة تعرض «العقود مسجلة» بدل «جاهز».
+- أُضيف `countRequired` و`summariseReadiness` في `src/operations/contracts.ts` كمصدر وحيد للحساب، وتستخدمهما `OperationsReadinessPanel.vue` بدل حساب محلي مكرر.
+- أُضيف `aria-valuetext` لشريط التقدم، ونص صريح بأن تسجيل العقد لا يفعّل الوحدة.
+- روجعت صفحة المحادثات: لا تكرار لحالة الجاهزية، ولا تعارض حالة، ولا اتجاه LTR داخل RTL، ولا جداول/أرقام توحي ببيانات.
+
+**الملفات:** `src/operations/contracts.ts`، `src/components/operations/OperationsReadinessPanel.vue`، `src/operations/i18n.ts`، `tests/unit/operationsContracts.spec.ts`، `tests/component/operationsReadiness.spec.ts`.
+
+**الاختبارات:** 10 اختبارات عقدية (منها 3 جديدة للملخص)، 7 اختبارات جاهزية، والحزمة الكاملة 37 ملفاً / 227 اختباراً.
+
+**ما لم يُنفذ:** لا قائمة محادثات ولا تفاصيل ولا رسائل ولا إسناد ولا تحويل AI↔بشري. لا عقود جديدة ولا تعدادات قنوات/حالات.
+
+**Commit التشغيل:** `b41db2e0ceec0ab9390d28bfa9fb598df93b7c02` — مدمج في `34b30fdef234e69f4a7d3516d8cdf3871a475427` — CI `46200531586` ✅ (Frontend + Rust + Windows MSI؛ النتيجة الكاملة في `TASK_12_REPORT.md`).
