@@ -110,7 +110,9 @@ Authorization: Bearer <token>
 { "user": { "id": "…", "display_name": "…" }, "permissions": ["…"], "expires_at": "…" }
 ```
 
-**تجديد:** `POST /v1/auth/refresh` بجسم يحتوي رمز التجديد (أو عبر كوكي آمن إن كان هذا قرار الخادم).
+**تجديد (قرار معتمد — Q1):** `POST /v1/auth/refresh` بجسم يحتوي `refresh_token`. لا يُستخدم الكوكي كآلية لعميل Desktop.
+رمز الوصول يبقى في ذاكرة العملية، رمز التجديد في Windows Credential Manager، والتجديد يُنفَّذ في طبقة Rust (Tauri). التدوير وكشف إعادة الاستخدام والإبطال تبقى إلزامية.
+> ملاحظة تنفيذية: `auth.refresh` **لا** يُسجَّل في `AUTH_CONTRACTS` لأنه لا يمرّ عبر `ApiClient` في webview؛ يُوثَّق كعقد قناة Rust الداخلية. الشكل المقترح في `BACKEND_CHANGES_REQUIRED.md` §B1.
 **خروج:** `POST /v1/auth/logout` يعيد 204 أو 200 مع `{ "revoked": true }`.
 
 > ملاحظة أمنية: التخزين المخطط له هو **Windows Credential Manager** عبر Tauri لا `localStorage`. لن يفشل التطبيق بصمت: غياب هذا الربط يعني «جلسة غير متاحة» كما هو الحال الآن.
