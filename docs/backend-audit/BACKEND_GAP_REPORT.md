@@ -62,6 +62,8 @@
 
 ## 2. تصنيف النتائج (بأدلة)
 
+> مستوى الدليل لكل صف هنا **E1 (مرصود من الكود والمصدر)**؛ ومستوى E2 يقتصر على فحوص صحة المواصفة والروابط؛ ولا يوجد صف بمستوى **E3** لغياب Staging. راجع `README.md` §مستويات الدليل.
+
 | الوحدة/القدرة | التصنيف | الدليل |
 | --- | --- | --- |
 | `auth.login` (business) | VERIFIED | كود + 3 اختبارات + نمط أخطاء موحد |
@@ -138,7 +140,7 @@
 | G4 (Products) | `src/queries/useProductsResource.ts`, `src/modules/products/*` |
 | G5 (Customers) | `src/queries/useCustomersResource.ts`, `src/modules/customers/*` |
 | G6 | `src/queries/useListResource.ts`, `src/components/data/ResourceWorkspace.vue`, `PaginationBar` |
-| G7 | `src/auth/tokenStorage.ts`, `src-tauri/src/*` (أوامر آمنة) |
+| G1-T (يتضمن G7) | `src/auth/sessionVault.ts`, `src-tauri/src/vault.rs` (جديد), `src-tauri/src/auth.rs` (جديد) |
 
 ---
 

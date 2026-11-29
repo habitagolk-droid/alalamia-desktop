@@ -63,9 +63,9 @@
 | الملف | التغيير | الاختبار |
 | --- | --- | --- |
 | `src-tauri/src/vault.rs` (جديد) | `keyring` (Windows Credential Manager): `save/load/clear` لرمز التجديد فقط، بمفتاح ثابت `alalamia.desktop/refresh` | Rust: `vault_roundtrip`, `vault_clear_is_idempotent` |
-| `src/auth/sessionVault.ts` | استبدال الرفض المقصود (`SecureStorageUnavailableError`) بتنفيذ عبر أوامر Tauri؛ **بلا أي fallback** | `sessionVault.spec.ts` (جديد) يثبت غياب `localStorage` |
+| `src/auth/sessionVault.ts` | استبدال الرفض المقصود (`SecureStorageUnavailableError`) بتنفيذ عبر أوامر Tauri؛ **بلا أي fallback** | `sessionVault.spec.ts` (موجود — يُوسَّع) يثبت غياب `localStorage` |
 | `src-tauri/Cargo.toml` | إضافة `keyring` — **تبعية جديدة تحتاج مراجعة** | — |
-| `src/auth/runtime.ts` | `AUTH_RUNTIME_ENABLED = true` **فقط** بعد نجاح كل ما يلي | `runtime.spec.ts` |
+| `src/auth/runtime.ts` | `AUTH_RUNTIME_ENABLED = true` **فقط** بعد نجاح كل ما يلي | `runtime.spec.ts` (جديد) |
 | `tests/unit/sessionLifecycle.spec.ts` (جديد) | 12 حالة: دخول، انتهاء وصول، تجديد، إعادة استخدام رمز، إبطال من الخادم، خروج، فشل القفل | — |
 
 **شروط إلزامية لتفعيل `AUTH_RUNTIME_ENABLED`:**

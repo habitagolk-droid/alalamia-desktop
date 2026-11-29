@@ -56,6 +56,8 @@ POST /api/v1/auth/refresh
 
 **ما يجب ألا يتغيّر:** التدوير، كشف إعادة الاستخدام، إبطال العائلة والجلسة — كلها موجودة ومختبرة في `OpaqueTokenService`، ويجب أن تبقى كما هي.
 
+**التزام على العميل لا على الخادم (Q1):** رمز الوصول يبقى في ذاكرة العملية فقط، ورمز التجديد في Windows Credential Manager عبر Rust؛ ولا يُكتب أي منهما في `localStorage` أو `sessionStorage` أو ملف، ولا يظهر أي منهما في سجلات.
+
 **الملفات المتوقعة:** `app/Http/Controllers/Api/V1/PlatformAuthController.php`، `app/Data/IssuedTokenPair.php` (ليس ضرورياً)، `app/Services/Auth/OpaqueTokenService.php` (بلا تغيير منطقي).
 
 **الاختبارات المطلوبة:**
