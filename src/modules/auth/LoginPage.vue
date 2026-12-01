@@ -6,9 +6,9 @@ import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
 import Message from 'primevue/message'
 import { useI18n } from '@/composables/useI18n'
-import { apiEnv } from '@/api'
 import { ApiError } from '@/api/errors'
 import { useSessionStore } from '@/stores/session'
+import { useAppLifecycleStore } from '@/app/lifecycle'
 
 /**
  * `configured` is overridable so the form can be exercised without a live base URL. The explicit
@@ -21,42 +21,70 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
+const lifecycle = useAppLifecycleStore()
 
 const email = ref('')
 const password = ref('')
 const busy = ref(false)
-const failureKey = ref<'credentials' | 'throttled' | 'network' | 'contract' | 'unknown' | null>(null)
+const failureKey = ref<
+  'credentials' | 'throttled' | 'network' | 'contract' | 'forbidden' | 'invalidInput' | 'storeMissing' | 'unknown' | null
+>(null)
 
-const configured = computed(() => props.configured ?? apiEnv.baseUrl !== null)
+const configured = computed(() => props.configured ?? lifecycle.isConfigured)
+const backendHost = computed(() => lifecycle.settings.backendHost ?? lifecycle.connection.host)
+const sessionPersisted = computed(() => lifecycle.secureStore === true)
 
 function classify(error: unknown): typeof failureKey.value {
   if (error instanceof ApiError) {
-    if (error.kind === 'http' && (error.status === 401 || error.status === 403)) return 'credentials'
-    if (error.kind === 'http' && error.status === 429) return 'throttled'
+    if (error.kind === 'http') {
+      if (error.status === 401) return 'credentials'
+      if (error.status === 403) return 'forbidden'
+      if (error.status === 422) return 'invalidInput'
+      if (error.status === 429) return 'throttled'
+    }
     if (error.kind === 'network' || error.kind === 'timeout') return 'network'
     if (error.kind === 'parse' || error.kind === 'contract') return 'contract'
+    if (error.kind === 'not-configured') return 'network'
   }
   return 'unknown'
 }
 
 async function submit(): Promise<void> {
-  if (busy.value) return
+  if (busy.value || !configured.value) return
   busy.value = true
   failureKey.value = null
+  lifecycle.setPhase('authenticating')
   try {
     const ok = await session.signIn(email.value, password.value)
     if (!ok) {
       failureKey.value = 'unknown'
+      lifecycle.setPhaseFromSession(false, false)
       return
     }
     password.value = ''
+    if (session.stores.length === 0) {
+      failureKey.value = 'storeMissing'
+      lifecycle.setPhaseFromSession(true, false)
+      return
+    }
+    lifecycle.setPhaseFromSession(true, session.needsStoreSelection)
+    if (session.needsStoreSelection) {
+      await router.replace({ name: 'select-store' })
+      return
+    }
+    await lifecycle.setActiveStore(session.activeStore?.id ?? null)
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
     await router.replace(redirect)
   } catch (error) {
     failureKey.value = classify(error)
+    lifecycle.setPhaseFromSession(false, false)
   } finally {
     busy.value = false
   }
+}
+
+async function changeConnection(): Promise<void> {
+  await router.push({ name: 'setup' })
 }
 </script>
 
@@ -65,7 +93,25 @@ async function submit(): Promise<void> {
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
       <h1 class="text-xl font-semibold text-slate-900">{{ t('auth.title') }}</h1>
       <p class="mt-1 text-sm text-slate-500">{{ t('auth.subtitle') }}</p>
-      <p v-if="apiEnv.baseUrl" class="mt-2 text-xs text-slate-400" dir="ltr">{{ apiEnv.baseUrl }}</p>
+
+      <div
+        v-if="backendHost"
+        data-testid="login-backend"
+        class="mt-4 flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"
+      >
+        <div class="min-w-0">
+          <p class="text-[11px] font-medium text-slate-500">{{ t('auth.backend') }}</p>
+          <p class="truncate font-mono text-xs text-slate-800" dir="ltr">{{ backendHost }}</p>
+        </div>
+        <button
+          type="button"
+          data-testid="login-change-connection"
+          class="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50"
+          @click="changeConnection"
+        >
+          {{ t('auth.changeConnection') }}
+        </button>
+      </div>
 
       <Message v-if="!configured" severity="warn" class="mt-4" data-testid="login-unconfigured">
         {{ t('auth.unconfigured') }}
@@ -110,7 +156,7 @@ async function submit(): Promise<void> {
         <Button
           data-testid="login-submit"
           type="submit"
-          :label="t('auth.submit')"
+          :label="busy ? t('auth.waiting') : t('auth.submit')"
           icon="pi pi-sign-in"
           class="w-full"
           :loading="busy"
@@ -118,7 +164,10 @@ async function submit(): Promise<void> {
         />
       </form>
 
-      <p class="mt-6 text-[11px] leading-5 text-slate-400">{{ t('auth.note') }}</p>
+      <p data-testid="login-session-note" class="mt-5 text-[11px] leading-5 text-slate-400">
+        {{ sessionPersisted ? t('settings.session.persistedYes') : t('settings.session.persistedNo') }}
+      </p>
+      <p class="mt-1 text-[11px] leading-5 text-slate-400">{{ t('auth.note') }}</p>
     </div>
   </div>
 </template>

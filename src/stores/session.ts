@@ -34,6 +34,8 @@ export const useSessionStore = defineStore('session', () => {
   const grants = shallowRef<SessionGrants | null>(null)
   const persisted = ref(false)
   const activeStoreId = ref<string | null>(null)
+  /** Store chosen on a previous run; honoured only if the current grants still contain it. */
+  const preferredStoreId = ref<string | null>(null)
   const lastError = ref<string | null>(null)
   let restoreInFlight: Promise<boolean> | null = null
 
@@ -44,6 +46,11 @@ export const useSessionStore = defineStore('session', () => {
   const isAuthenticated = computed(() => snapshot.value.status === 'authenticated')
   const userName = computed(() => grants.value?.user.name ?? null)
   const stores = computed<readonly SessionStoreRef[]>(() => grants.value?.stores ?? [])
+  /**
+   * True when the account has more than one store and has not picked one yet. The router keeps
+   * the shell away from such a session until the picker stores a choice.
+   */
+  const needsStoreSelection = computed(() => isAuthenticated.value && stores.value.length > 1 && activeStoreId.value === null)
   const activeStore = computed<SessionStoreRef | null>(
     () => stores.value.find((store) => store.id === activeStoreId.value) ?? stores.value[0] ?? null,
   )
@@ -86,6 +93,7 @@ export const useSessionStore = defineStore('session', () => {
     grants.value = null
     persisted.value = false
     activeStoreId.value = null
+    preferredStoreId.value = null
     lastError.value = null
     apply(initialSession())
   }
@@ -102,8 +110,15 @@ export const useSessionStore = defineStore('session', () => {
   function applyEstablished(established: EstablishedSession): void {
     grants.value = established.grants
     persisted.value = established.persisted
-    if (activeStoreId.value === null) {
-      activeStoreId.value = established.grants.stores[0]?.id ?? null
+    const available = established.grants.stores
+    const preferred = preferredStoreId.value
+    if (activeStoreId.value === null || !available.some((store) => store.id === activeStoreId.value)) {
+      activeStoreId.value =
+        preferred !== null && available.some((store) => store.id === preferred)
+          ? preferred
+          : available.length === 1
+            ? available[0]!.id
+            : null
     }
     establish({
       subject: established.grants.user.id,
@@ -163,7 +178,21 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   function setActiveStore(storeId: string): void {
-    if (stores.value.some((store) => store.id === storeId)) activeStoreId.value = storeId
+    if (stores.value.some((store) => store.id === storeId)) {
+      activeStoreId.value = storeId
+      preferredStoreId.value = storeId
+    }
+  }
+
+  /** Store picker entry point; also remembered for the next start-up. */
+  function chooseStore(storeId: string): string | null {
+    setActiveStore(storeId)
+    return activeStoreId.value
+  }
+
+  function setPreferredStore(storeId: string | null): void {
+    preferredStoreId.value = storeId
+    if (storeId !== null && stores.value.some((store) => store.id === storeId)) activeStoreId.value = storeId
   }
 
   /**
@@ -188,6 +217,8 @@ export const useSessionStore = defineStore('session', () => {
     activeStoreId,
     activeStore,
     stores,
+    preferredStoreId,
+    needsStoreSelection,
     userName,
     status,
     subject,
@@ -207,5 +238,7 @@ export const useSessionStore = defineStore('session', () => {
     restoreSession,
     signOut,
     setActiveStore,
+    chooseStore,
+    setPreferredStore,
   }
 })

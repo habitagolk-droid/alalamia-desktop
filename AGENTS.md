@@ -70,6 +70,9 @@ MSI output: `src-tauri/target/release/bundle/msi/*.msi` (ar-SA + en-US).
 - Known absent backend capabilities are shown, never faked: per-user notification read state,
   report CSV export, campaign send.
 - Open code traps discovered the hard way:
+  - `apiEnv` exported from `src/api` is the *live* runtime view and is replaced by `applyApiRuntime`. Anything that means "what the build compiled in" must use `buildApiEnv`; using `apiEnv` in `boot()` made a previous runtime URL get adopted as if it were a build default.
+  - The setup wizard's checks must be evaluated against the *candidate* settings (`evaluateReadiness` with the URL being typed). Reading `lifecycle.readiness` made the `settings` item fail before the connection was saved, so `commit` could never be enabled.
+  - `RouterLink` click navigation does not settle under jsdom in this shell (the guard runs, `push` resolves, but `currentRoute` stays). Shell specs assert the anchor `href` and drive the router with `router.push`; verify real clicking in a browser or in the built app.
   - An absent Boolean prop is cast to `false` in Vue. `LoginPage`'s `configured` needs
     `withDefaults(..., { configured: undefined })` plus `boolean | undefined`, otherwise sign-in is
     disabled in every build that does not pass the prop.
@@ -81,8 +84,12 @@ MSI output: `src-tauri/target/release/bundle/msi/*.msi` (ar-SA + en-US).
   live Vitest suite or in the built desktop app, never through the page's dev server.
 ## Architecture map
 
+- Start-up journey: `src/app/lifecycle.ts` (`AppPhase`, `SHELL_PHASES`, readiness, connection save/clear) is the only source of "where is the app". `src/App.vue` renders `ErpLayout` only in `SHELL_PHASES`; every other phase renders a public screen (setup / login / select-store / forbidden).
+- Decisions: `src/router/guard.ts#decideNavigation` (pure, table-tested in `tests/unit/routerGuard.spec.ts`). `/setup` is reachable anonymously on purpose: a dead saved URL is exactly when the login form cannot help.
+- Routes and sidebar: generated from one registry, `src/modules/registry.ts`; `src/router/navigation.ts` is a view over it. Adding a module = one registry entry.
 - API: `src/api/client.ts` (single HTTP entry, timeout/abort/error taxonomy) -> `transport.ts` (fetch) -> `services/*` -> `contracts.ts`.
-- UI: `src/layouts/ErpLayout.vue` wraps `RouterView`; 10 routes in `src/router/index.ts`; sidebar built from `src/router/navigation.ts`; offline banner via `src/composables/useNetworkState.ts`.
+- Settings: `src/config/runtimeSettings.ts` (document shape, URL normalization, storage adapter: Tauri commands or browser fallback) + `src/config/connectionProbe.ts` (real `GET /v1/auth/me` probe that classifies 401-JSON as a healthy platform-core).
+- UI: `src/layouts/ErpLayout.vue` wraps `RouterView`; sidebar `src/components/navigation/AppSidebar.vue` (permission filtered, registry order); offline banner via `src/composables/useNetworkState.ts`.
 - i18n: `src/composables/useI18n.ts`; dictionaries `src/locales/*`; direction derived from locale (`ar` -> rtl).
 - Tests: `tests/unit`, `tests/component`, helpers in `tests/helpers/renderApp.ts`, setup in `tests/setup.ts`.
 - Tauri commands: `src-tauri/src/app.rs` (`app_metadata`) and `src-tauri/src/vault.rs` (credential store), registered in `lib.rs`.

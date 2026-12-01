@@ -7,21 +7,37 @@ import { createMemoryHistory, type Router } from 'vue-router'
 import type { Plugin } from 'vue'
 import App from '@/App.vue'
 import { createAppRouter } from '@/router'
+import { seedSession } from './session'
 
 export interface RenderResult {
   wrapper: VueWrapper
   router: Router
 }
 
-export async function renderApp(initialPath = '/'): Promise<RenderResult> {
-  const router = createAppRouter(createMemoryHistory())
+export interface RenderOptions {
+  /**
+   * Seeds an authenticated session with the given permissions (default: the fixture set). The
+   * sidebar is permission-filtered, so shell-level specs must seed one to see the modules.
+   */
+  session?: boolean | readonly string[]
+}
+
+export async function renderApp(initialPath = '/', options: RenderOptions = {}): Promise<RenderResult> {
+  // Component tests mount a single page with a seeded session. The start-up journey itself is
+  // covered by tests/unit/routerGuard.spec.ts and tests/component/setupWizard.spec.ts.
+  const router = createAppRouter(createMemoryHistory(), { enforceAuth: false })
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
   await router.push(initialPath)
   await router.isReady()
 
+  const pinia = createPinia()
+  if (options.session !== undefined && options.session !== false) {
+    seedSession(pinia, Array.isArray(options.session) ? options.session : undefined)
+  }
+
   const plugins: Array<Plugin | [Plugin, ...unknown[]]> = [
-    createPinia(),
+    pinia,
     router,
     [VueQueryPlugin, { queryClient }],
     [PrimeVue, { ripple: false, theme: { preset: Aura } }],

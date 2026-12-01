@@ -35,8 +35,8 @@ interface LogContext {
  * error normalisation. It never logs request bodies, headers, tokens or full URLs.
  */
 export class ApiClient {
-  private readonly baseUrl: string | null
-  private readonly timeoutMs: number
+  private baseUrl: string | null
+  private timeoutMs: number
   private readonly transport: ApiTransport
   private readonly logger: Logger
   private readonly defaultHeaders: Readonly<Record<string, string>>
@@ -53,6 +53,16 @@ export class ApiClient {
 
   get isConfigured(): boolean {
     return this.baseUrl !== null
+  }
+
+  /**
+   * Applies runtime configuration. The wizard and the settings page call this after the
+   * operator saves a backend URL, so the same client instance starts serving the new host
+   * without a rebuild or a page reload.
+   */
+  applySettings(settings: ApiClientSettings): void {
+    this.baseUrl = normalizeBaseUrl(settings.baseUrl)
+    this.timeoutMs = clampTimeout(settings.timeoutMs)
   }
 
   get settings(): ApiClientSettings {

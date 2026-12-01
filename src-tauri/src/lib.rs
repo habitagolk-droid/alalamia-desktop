@@ -1,4 +1,5 @@
 mod app;
+mod settings;
 mod vault;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -9,6 +10,9 @@ pub fn run() {
             vault::vault_save,
             vault::vault_load,
             vault::vault_clear,
+            settings::settings_read,
+            settings::settings_write,
+            settings::secure_store_available,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

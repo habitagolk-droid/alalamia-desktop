@@ -52,9 +52,10 @@ describe('settings', () => {
     expect(wrapper.find('[data-testid="settings-locale-en"]').exists()).toBe(true)
 
     const auth = wrapper.get('[data-testid="settings-auth-card"]')
-    expect(auth.text()).toContain(ar['settings.auth.body'])
+    expect(auth.text()).toContain(ar['settings.session.body'])
+    expect(wrapper.find('[data-testid="settings-edit-connection"]').exists()).toBe(true)
 
     const connection = wrapper.get('[data-testid="settings-connection-card"]')
-    expect(connection.text()).toContain(ar['connection.notConfiguredHint'])
+    expect(connection.text()).toContain(ar['setup.connection.body'])
   })
 })

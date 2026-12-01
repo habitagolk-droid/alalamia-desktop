@@ -44,10 +44,14 @@ describe('route metadata invariants', () => {
     }
   })
 
-  it('exposes exactly one public route: the login screen', () => {
+  it('keeps the pre-session screens public and nothing else', () => {
     expect(AUTH_RUNTIME_ENABLED).toBe(true)
     const publicRoutes = appRoutes.filter((route) => route.meta.public === true)
-    expect(publicRoutes.map((route) => route.name)).toEqual(['login'])
+    // the wizard, the login form, the store picker and the 403 page are the only screens that
+    // exist outside an authenticated shell; every module route stays protected.
+    expect(publicRoutes.map((route) => route.name).sort()).toEqual(['forbidden', 'login', 'select-store', 'setup'])
+    const protectedRoutes = appRoutes.filter((route) => route.meta.public !== true && route.name !== undefined)
+    expect(protectedRoutes.length).toBeGreaterThanOrEqual(10)
   })
 
   it('registers the documented auth contracts and nothing wildcarded', () => {

@@ -8,6 +8,9 @@ import { ApiError } from '@/api/errors'
 import { createAppRouter } from '@/router'
 import { setSessionGateway, type SessionGateway } from '@/auth/sessionService'
 import { useSessionStore } from '@/stores/session'
+import { useAppLifecycleStore } from '@/app/lifecycle'
+import { BROWSER_SETTINGS_KEY } from '@/config/runtimeSettings'
+import LoginPage from '@/modules/auth/LoginPage.vue'
 import { ar } from '@/locales/ar'
 
 let wrapper: VueWrapper | undefined
@@ -114,17 +117,23 @@ describe('login page', () => {
     expect(wrapper?.get('[data-testid="login-error"]').text()).toBe(ar['auth.error.throttled'])
   })
 
-  it('enables sign-in when no override is passed and the build has a base URL', async () => {
-    vi.stubEnv('VITE_ALALAMIA_API_BASE_URL', 'https://api.alalamia.invalid')
-    vi.resetModules()
+  it('enables sign-in when no override is passed and a backend is configured', async () => {
+    // Configuration reaches the app through the persisted runtime settings written by the setup
+    // wizard; the form must not require an explicit prop to become usable.
+    localStorage.setItem(
+      BROWSER_SETTINGS_KEY,
+      JSON.stringify({ apiBaseUrl: 'https://api.alalamia.invalid/api', locale: 'ar' }),
+    )
 
     const pinia = createPinia()
     setActivePinia(pinia)
+    const lifecycle = useAppLifecycleStore()
+    await lifecycle.boot()
+
     const router = createAppRouter(createMemoryHistory(), { enforceAuth: true })
     await router.push('/login')
     await router.isReady()
 
-    const LoginPage = (await import('@/modules/auth/LoginPage.vue')).default
     wrapper = mount(LoginPage, {
       global: { plugins: [pinia, router, [PrimeVue, { ripple: false, theme: { preset: Aura } }]] },
     })
@@ -132,9 +141,8 @@ describe('login page', () => {
 
     expect(wrapper.find('[data-testid="login-unconfigured"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="login-submit"]').attributes('disabled')).toBeUndefined()
-
-    vi.unstubAllEnvs()
-    vi.resetModules()
+    expect(wrapper.get('[data-testid="login-backend"]').text()).toContain('api.alalamia.invalid')
+    localStorage.removeItem(BROWSER_SETTINGS_KEY)
   })
 
   it('disables sign-in when the build has no backend base URL', async () => {

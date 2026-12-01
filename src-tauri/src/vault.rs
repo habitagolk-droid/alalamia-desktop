@@ -40,6 +40,17 @@ mod backend {
             Err(error) => Err(format!("credential_store_delete_failed: {error}")),
         }
     }
+
+    /// A missing entry still proves the store is reachable.
+    pub fn is_available() -> bool {
+        match entry() {
+            Ok(entry) => !matches!(
+                entry.get_password(),
+                Err(keyring::Error::PlatformFailure(_))
+            ),
+            Err(_) => false,
+        }
+    }
 }
 
 #[cfg(not(windows))]
@@ -54,6 +65,10 @@ mod backend {
 
     pub fn clear() -> Result<(), String> {
         Ok(())
+    }
+
+    pub fn is_available() -> bool {
+        false
     }
 }
 
@@ -70,6 +85,12 @@ pub fn vault_load() -> Result<Option<String>, String> {
 #[tauri::command]
 pub fn vault_clear() -> Result<(), String> {
     backend::clear()
+}
+
+/// True only when the platform actually exposes a credential store. The UI uses this to tell
+/// the user whether the session will survive a restart; it never blocks sign-in.
+pub fn is_available() -> bool {
+    backend::is_available()
 }
 
 #[cfg(test)]
@@ -93,5 +114,6 @@ mod tests {
     fn unsupported_platform_fails_closed_instead_of_falling_back() {
         assert!(backend::save("secret").is_err());
         assert!(backend::load().is_err());
+        assert!(!is_available());
     }
 }

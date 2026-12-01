@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe('ERP shell', () => {
   it('renders an Arabic RTL shell with every module in the sidebar', async () => {
-    const rendered = await renderApp('/')
+    const rendered = await renderApp('/', { session: true })
     wrapper = rendered.wrapper
 
     const layout = wrapper.get('[data-testid="erp-layout"]')
@@ -25,14 +25,15 @@ describe('ERP shell', () => {
     expect(wrapper.find('[data-testid="workspace"]').exists()).toBe(true)
 
     const labels = wrapper.findAll('[data-testid="nav-label"]').map((node) => node.text())
+    // Order comes from the module registry: service work first, then growth, then system.
     expect(labels).toEqual([
       'لوحة التحكم',
+      'المحادثات',
+      'العملاء',
       'الطلبات',
       'المنتجات',
-      'العملاء',
-      'المحادثات',
-      'الموظفون',
       'المتاجر',
+      'الموظفون',
       'الإشعارات والحملات',
       'التقارير',
       'الإعدادات',
@@ -40,7 +41,7 @@ describe('ERP shell', () => {
   })
 
   it('collapses and expands the sidebar', async () => {
-    const rendered = await renderApp('/')
+    const rendered = await renderApp('/', { session: true })
     wrapper = rendered.wrapper
 
     const sidebar = (): ReturnType<VueWrapper['get']> => wrapper!.get('[data-testid="app-sidebar"]')
@@ -63,7 +64,7 @@ describe('ERP shell', () => {
   })
 
   it('shows an honest connection state in the topbar', async () => {
-    const rendered = await renderApp('/')
+    const rendered = await renderApp('/', { session: true })
     wrapper = rendered.wrapper
 
     const badge = wrapper.get('[data-testid="connection-badge"]')

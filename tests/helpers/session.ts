@@ -12,6 +12,7 @@ export const TEST_PERMISSIONS = [
   'notifications.read',
   'orders.read',
   'products.read',
+  'members.read',
   'reports.read',
 ] as const
 

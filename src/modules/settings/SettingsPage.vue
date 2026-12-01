@@ -1,26 +1,45 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import Card from 'primevue/card'
 import Tag from 'primevue/tag'
+import Button from 'primevue/button'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import OperationsReadinessPanel from '@/components/operations/OperationsReadinessPanel.vue'
 import DeviceAccessPolicy from '@/components/operations/DeviceAccessPolicy.vue'
 import { useI18n } from '@/composables/useI18n'
 import { useConnectionState } from '@/composables/useConnectionState'
-import { apiEnv } from '@/api'
+import { useSessionStore } from '@/stores/session'
+import { useAppLifecycleStore } from '@/app/lifecycle'
 
+const router = useRouter()
 const { t, locale, direction, setLocale } = useI18n()
 const { connection } = useConnectionState()
+const session = useSessionStore()
+const lifecycle = useAppLifecycleStore()
 const operationsModules = ['settings', 'devices', 'security'] as const
 
-const baseUrlLabel = computed(() =>
-  apiEnv.baseUrl ?? t('settings.connection.notConfiguredValue'),
-)
-
+const baseUrlLabel = computed(() => lifecycle.settings.apiBaseUrl ?? t('settings.connection.notConfiguredValue'))
 const localeOptions = [
   { code: 'ar', labelKey: 'locale.ar' },
   { code: 'en', labelKey: 'locale.en' },
 ] as const
+
+async function chooseLocale(code: 'ar' | 'en'): Promise<void> {
+  setLocale(code)
+  await lifecycle.setLocale(code)
+}
+
+async function editConnection(): Promise<void> {
+  await router.push({ name: 'setup' })
+}
+
+async function signOut(): Promise<void> {
+  await session.signOut()
+  await lifecycle.setActiveStore(null)
+  lifecycle.setPhase('ready_for_login')
+  await router.replace({ name: 'login' })
+}
 </script>
 
 <template>
@@ -49,7 +68,7 @@ const localeOptions = [
                 ? 'border-brand-600 bg-brand-50 text-brand-700'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             "
-            @click="setLocale(option.code)"
+            @click="chooseLocale(option.code)"
           >
             {{ t(option.labelKey) }}
           </button>
@@ -66,7 +85,7 @@ const localeOptions = [
         <span class="text-base font-semibold">{{ t('settings.connection.title') }}</span>
       </template>
       <template #content>
-        <p class="text-sm leading-6 text-slate-600">{{ t('settings.connection.body') }}</p>
+        <p class="text-sm leading-6 text-slate-600">{{ t('setup.connection.body') }}</p>
         <dl class="mt-4 space-y-3">
           <div class="flex items-center justify-between gap-3">
             <dt class="text-xs font-medium text-slate-500">{{ t('settings.connection.status') }}</dt>
@@ -76,25 +95,69 @@ const localeOptions = [
           </div>
           <div class="flex items-center justify-between gap-3">
             <dt class="text-xs font-medium text-slate-500">{{ t('settings.connection.baseUrl') }}</dt>
-            <dd class="break-all font-mono text-sm text-slate-900" dir="ltr">{{ baseUrlLabel }}</dd>
+            <dd data-testid="settings-base-url" class="break-all font-mono text-sm text-slate-900" dir="ltr">
+              {{ baseUrlLabel }}
+            </dd>
           </div>
           <div class="flex items-center justify-between gap-3">
             <dt class="text-xs font-medium text-slate-500">{{ t('settings.connection.timeout') }}</dt>
             <dd class="font-mono text-sm text-slate-900" dir="ltr">
-              {{ apiEnv.timeoutMs }} {{ t('unit.milliseconds') }}
+              {{ lifecycle.settings.timeoutMs }} {{ t('unit.milliseconds') }}
+            </dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-xs font-medium text-slate-500">{{ t('settings.connection.secureStore') }}</dt>
+            <dd data-testid="settings-secure-store" class="text-sm text-slate-900">
+              {{ lifecycle.secureStore ? t('settings.connection.secureStoreAvailable') : t('settings.connection.secureStoreMissing') }}
             </dd>
           </div>
         </dl>
-        <p class="mt-3 text-xs leading-5 text-slate-500">{{ t(connection.hintKey) }}</p>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <Button
+            data-testid="settings-edit-connection"
+            :label="t('settings.connection.change')"
+            icon="pi pi-pencil"
+            severity="secondary"
+            outlined
+            size="small"
+            @click="editConnection"
+          />
+        </div>
       </template>
     </Card>
 
     <Card data-testid="settings-auth-card">
       <template #title>
-        <span class="text-base font-semibold">{{ t('settings.auth.title') }}</span>
+        <span class="text-base font-semibold">{{ t('settings.session.title') }}</span>
       </template>
       <template #content>
-        <p class="text-sm leading-6 text-slate-600">{{ t('settings.auth.body') }}</p>
+        <p class="text-sm leading-6 text-slate-600">{{ t('settings.session.body') }}</p>
+        <dl class="mt-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-xs font-medium text-slate-500">{{ t('settings.session.user') }}</dt>
+            <dd data-testid="settings-session-user" class="text-sm text-slate-900">{{ session.userName ?? '—' }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-xs font-medium text-slate-500">{{ t('settings.session.store') }}</dt>
+            <dd data-testid="settings-session-store" class="text-sm text-slate-900">{{ session.activeStore?.name ?? '—' }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-xs font-medium text-slate-500">{{ t('settings.session.persisted') }}</dt>
+            <dd data-testid="settings-session-persisted" class="text-sm text-slate-900">
+              {{ session.persisted ? t('settings.session.persistedYes') : t('settings.session.persistedNo') }}
+            </dd>
+          </div>
+        </dl>
+        <Button
+          data-testid="settings-sign-out"
+          class="mt-4"
+          :label="t('settings.session.signOut')"
+          icon="pi pi-sign-out"
+          severity="danger"
+          outlined
+          size="small"
+          @click="signOut"
+        />
       </template>
     </Card>
 

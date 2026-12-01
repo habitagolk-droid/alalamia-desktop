@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe('interface language', () => {
   it('switches the shell to English and flips the direction to LTR', async () => {
-    const rendered = await renderApp('/')
+    const rendered = await renderApp('/', { session: true })
     wrapper = rendered.wrapper
 
     expect(wrapper.get('[data-testid="erp-layout"]').attributes('dir')).toBe('rtl')
@@ -25,13 +25,13 @@ describe('interface language', () => {
     expect(document.documentElement.lang).toBe('en')
 
     const labels = wrapper.findAll('[data-testid="nav-label"]').map((node) => node.text())
-    expect(labels.slice(0, 3)).toEqual(['Dashboard', 'Orders', 'Products'])
+    expect(labels.slice(0, 3)).toEqual(['Dashboard', 'Conversations', 'Customers'])
     expect(wrapper.get('[data-testid="page-title"]').text()).toBe('Dashboard')
     expect(wrapper.get('[data-testid="connection-badge"]').text()).toBe('Not configured')
   })
 
   it('switches back to Arabic RTL', async () => {
-    const rendered = await renderApp('/')
+    const rendered = await renderApp('/', { session: true })
     wrapper = rendered.wrapper
 
     await wrapper.get('[data-testid="locale-en"]').trigger('click')

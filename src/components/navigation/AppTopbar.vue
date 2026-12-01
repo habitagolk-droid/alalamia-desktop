@@ -9,11 +9,13 @@ import { useI18n } from '@/composables/useI18n'
 import { useConnectionState } from '@/composables/useConnectionState'
 import { useAppStore } from '@/stores/app'
 import { useSessionStore } from '@/stores/session'
+import { useAppLifecycleStore } from '@/app/lifecycle'
 
 const route = useRoute()
 const router = useRouter()
 const store = useAppStore()
 const session = useSessionStore()
+const lifecycle = useAppLifecycleStore()
 const { t, locale, setLocale } = useI18n()
 const { connection } = useConnectionState()
 
@@ -24,6 +26,7 @@ const connectionSeverity = computed(() => {
   if (connection.value.state === 'invalid') return 'danger'
   return 'warn'
 })
+
 
 const locales = [
   { code: 'ar', labelKey: 'locale.ar' },
@@ -36,8 +39,17 @@ const storeOptions = computed(() =>
 const activeStoreId = computed(() => session.activeStore?.id ?? null)
 
 async function signOut(): Promise<void> {
+  // The backend session is revoked first; local credentials and the persisted store are then
+  // dropped, so a restart cannot resurrect the previous user.
   await session.signOut()
+  await lifecycle.setActiveStore(null)
+  lifecycle.setPhase('ready_for_login')
   await router.replace({ name: 'login' })
+}
+
+async function changeStore(value: string): Promise<void> {
+  session.setActiveStore(value)
+  await lifecycle.setActiveStore(value)
 }
 </script>
 
@@ -71,7 +83,7 @@ async function signOut(): Promise<void> {
       class="w-48"
       size="small"
       :aria-label="t('store.label')"
-      @update:model-value="(value: string) => session.setActiveStore(value)"
+      @update:model-value="changeStore"
     />
 
     <span v-if="session.userName" data-testid="topbar-user" class="hidden max-w-40 truncate text-xs text-slate-600 lg:inline">
