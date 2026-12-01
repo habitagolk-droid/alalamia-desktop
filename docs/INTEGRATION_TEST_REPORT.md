@@ -57,7 +57,7 @@ npm run test
 | `npm run build` (Vite 5.4.21) | PASS — `dist/` (تحذير حجم حزمة فقط) |
 | `cargo check` (src-tauri) | PASS |
 | `cargo test` (src-tauri) | PASS — 6 اختبارات |
-| `npm run tauri build -- --bundles msi` | يُنفَّذ على Windows عبر GitHub Actions (لا يمكن بناؤه على Linux) |
+| `npm run tauri build -- --bundles msi` | PASS على `windows-latest` — أثر `alalamia-desktop-msi` بحجم 3.7 MB |
 
 ## 4. ملاحظات وعوائق
 
@@ -67,4 +67,12 @@ npm run test
 2. **حدّ throttle على الدخول**: تكرار المحاولات أثناء التطوير يعطي 429؛ يُفرَّغ بـ
    `php artisan cache:clear` محلياً.
 3. **`products`**: يعيد 404 حتى يُربط المتجر بتكامل المتجر؛ الواجهة تعرض رسالة صريحة.
-4. **MSI**: البناء الفعلي يحتاج Windows؛ يُتحقق منه في CI.
+4. **MSI**: البناء يحتاج Windows، وقد نجح على GitHub Actions:
+   run [46635205545](https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46635205545)
+   (الوظائف الثلاث: Frontend، Rust، Windows MSI — كلها success).
+
+## 5. رابط CI
+
+- PR: https://github.com/habitagolk-droid/alalamia-desktop/pull/2
+- Run: https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46635205545
+- الأثر: `alalamia-desktop-msi` (3.7 MB)
