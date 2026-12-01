@@ -9,19 +9,52 @@ describe('route metadata invariants', () => {
   const router = createAppRouter(createMemoryHistory())
   const appRoutes = router.getRoutes().filter((route) => route.name !== undefined)
 
-  it('declares no permission names before the backend catalog exists', () => {
-    const withPermission = appRoutes.filter((route) => typeof route.meta.permission === 'string')
-    expect(withPermission).toHaveLength(0)
+  it('declares only permissions the backend catalogue actually contains', () => {
+    const documented = new Set([
+      'ai.use',
+      'automations.manage',
+      'automations.read',
+      'campaigns.manage',
+      'campaigns.read',
+      'conversations.assign',
+      'conversations.manage',
+      'conversations.read',
+      'conversations.reply',
+      'customers.manage',
+      'customers.read',
+      'integrations.manage',
+      'integrations.read',
+      'members.read',
+      'notifications.manage',
+      'notifications.read',
+      'orders.manage',
+      'orders.read',
+      'products.read',
+      'reports.read',
+      'segments.manage',
+      'segments.read',
+    ])
+    const declared = appRoutes
+      .map((route) => route.meta.permission)
+      .filter((permission): permission is string => typeof permission === 'string')
+
+    expect(declared.length).toBeGreaterThan(0)
+    for (const permission of declared) {
+      expect(documented.has(permission), permission).toBe(true)
+    }
   })
 
-  it('keeps every route protected while authentication is disabled', () => {
-    expect(AUTH_RUNTIME_ENABLED).toBe(false)
+  it('exposes exactly one public route: the login screen', () => {
+    expect(AUTH_RUNTIME_ENABLED).toBe(true)
     const publicRoutes = appRoutes.filter((route) => route.meta.public === true)
-    expect(publicRoutes).toHaveLength(0)
+    expect(publicRoutes.map((route) => route.name)).toEqual(['login'])
   })
 
-  it('registers no contracts while the backend contract is undocumented', () => {
-    expect(Object.keys(VERIFIED_CONTRACTS)).toHaveLength(0)
-    expect(Object.keys(AUTH_CONTRACTS)).toHaveLength(0)
+  it('registers the documented auth contracts and nothing wildcarded', () => {
+    expect(Object.keys(AUTH_CONTRACTS).sort()).toEqual(['auth.login', 'auth.logout', 'auth.me'])
+    for (const [key, contract] of Object.entries(VERIFIED_CONTRACTS)) {
+      expect(contract?.path.startsWith('/v1/'), key).toBe(true)
+      expect(contract?.source, key).toBeTruthy()
+    }
   })
 })

@@ -2,12 +2,18 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import Tag from 'primevue/tag'
+import Button from 'primevue/button'
+import Select from 'primevue/select'
+import { useRouter } from 'vue-router'
 import { useI18n } from '@/composables/useI18n'
 import { useConnectionState } from '@/composables/useConnectionState'
 import { useAppStore } from '@/stores/app'
+import { useSessionStore } from '@/stores/session'
 
 const route = useRoute()
+const router = useRouter()
 const store = useAppStore()
+const session = useSessionStore()
 const { t, locale, setLocale } = useI18n()
 const { connection } = useConnectionState()
 
@@ -23,6 +29,16 @@ const locales = [
   { code: 'ar', labelKey: 'locale.ar' },
   { code: 'en', labelKey: 'locale.en' },
 ] as const
+
+const storeOptions = computed(() =>
+  session.stores.map((entry) => ({ label: entry.name, value: entry.id })),
+)
+const activeStoreId = computed(() => session.activeStore?.id ?? null)
+
+async function signOut(): Promise<void> {
+  await session.signOut()
+  await router.replace({ name: 'login' })
+}
 </script>
 
 <template>
@@ -44,6 +60,34 @@ const locales = [
     <h2 data-testid="topbar-title" class="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700">
       {{ pageTitle }}
     </h2>
+
+    <Select
+      v-if="session.isAuthenticated && storeOptions.length > 0"
+      :model-value="activeStoreId"
+      :options="storeOptions"
+      option-label="label"
+      option-value="value"
+      data-testid="store-selector"
+      class="w-48"
+      size="small"
+      :aria-label="t('store.label')"
+      @update:model-value="(value: string) => session.setActiveStore(value)"
+    />
+
+    <span v-if="session.userName" data-testid="topbar-user" class="hidden max-w-40 truncate text-xs text-slate-600 lg:inline">
+      {{ session.userName }}
+    </span>
+
+    <Button
+      v-if="session.isAuthenticated"
+      :label="t('nav.logout')"
+      icon="pi pi-sign-out"
+      severity="secondary"
+      text
+      size="small"
+      data-testid="logout"
+      @click="signOut()"
+    />
 
     <div class="flex items-center gap-2">
       <span class="hidden text-xs text-slate-500 lg:inline">{{ t('topbar.connection') }}</span>

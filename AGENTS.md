@@ -21,13 +21,22 @@ cargo check --manifest-path src-tauri/Cargo.toml --all-targets
 cargo test  --manifest-path src-tauri/Cargo.toml
 ```
 
-Rust/MSI are verified by GitHub Actions (`windows-latest`); this container has no Rust toolchain.
+Rust/MSI are verified by GitHub Actions (`windows-latest`). On Linux the container needs
+`libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev` for `cargo test` to link.
+
+Live integration check (needs a local `platform-core`):
+
+```bash
+ALALAMIA_API_BASE_URL=http://127.0.0.1:8000 ALALAMIA_TEST_EMAIL=... ALALAMIA_TEST_PASSWORD=... \
+  node scripts/verify-backend-integration.mjs
+```
 MSI output: `src-tauri/target/release/bundle/msi/*.msi` (ar-SA + en-US).
 
 ## Hard rules (project owner)
 
 - The Alalamia backend is the source of truth. Never create a substitute backend, local operational database, seed data, demo accounts, endpoints, fields or permissions.
-- `src/api/contracts.ts` registers no data contracts, and `src/api/contracts/auth.ts` keeps `AUTH_CONTRACTS` empty; `AUTH_RUNTIME_ENABLED` is `false`. Calls without a verified contract must fail with `kind: "contract"` before any network access. Never guess an endpoint.
+- `src/api/contracts.ts` registers only contracts backed by a real `platform-core` route (17 of them, documented in `docs/API_CONTRACT.md`). Calls without a registered contract must fail with `kind: "contract"` before any network access. Never guess an endpoint.
+- Session model: access token stays in memory (`src/auth/tokenHolder.ts`); the refresh token lives only in the OS credential store via Tauri commands in `src-tauri/src/vault.rs`. No `localStorage`, no file, no webview storage, and no silent 401 refresh — a 401 ends the session and the router sends the user to `/login`.
 - Do not modify Alalamia backend files or the store database. No production writes without explicit approval.
 - `mockTransport` is test-only and must never be wired to production.
 - Never store passwords/tokens insecurely (no `localStorage`, no secrets in Git/`.env`/logs). Logging goes through `src/lib/redaction.ts`.

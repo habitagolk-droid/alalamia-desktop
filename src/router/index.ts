@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory, type RouteRecordRaw, type Router, type RouterHistory } from 'vue-router'
 import { createAuthGuard } from '@/auth/routeAccess'
 import { AUTH_LOGIN_ROUTE_NAME, AUTH_RUNTIME_ENABLED } from '@/auth/runtime'
+import { apiEnv } from '@/api'
 import { useSessionStore } from '@/stores/session'
 import type { MessageKey } from '@/locales'
 import type { ModuleAvailability, ModuleKey } from '@/types/navigation'
@@ -12,6 +13,7 @@ import ConversationsPage from '@/modules/conversations/ConversationsPage.vue'
 import MarketingPage from '@/modules/marketing/MarketingPage.vue'
 import ReportsPage from '@/modules/reports/ReportsPage.vue'
 import SettingsPage from '@/modules/settings/SettingsPage.vue'
+import LoginPage from '@/modules/auth/LoginPage.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -23,6 +25,12 @@ declare module 'vue-router' {
 
 export const routes: readonly RouteRecordRaw[] = [
   {
+    path: '/login',
+    name: AUTH_LOGIN_ROUTE_NAME,
+    component: LoginPage,
+    meta: { titleKey: 'auth.title', moduleKey: 'dashboard', availability: 'available', public: true },
+  },
+  {
     path: '/',
     name: 'dashboard',
     component: DashboardPage,
@@ -32,37 +40,37 @@ export const routes: readonly RouteRecordRaw[] = [
     path: '/orders',
     name: 'orders',
     component: OrdersPage,
-    meta: { titleKey: 'page.orders.title', moduleKey: 'orders', availability: 'placeholder' },
+    meta: { titleKey: 'page.orders.title', moduleKey: 'orders', availability: 'available', permission: 'orders.read' },
   },
   {
     path: '/products',
     name: 'products',
     component: ProductsPage,
-    meta: { titleKey: 'page.products.title', moduleKey: 'products', availability: 'placeholder' },
+    meta: { titleKey: 'page.products.title', moduleKey: 'products', availability: 'available', permission: 'products.read' },
   },
   {
     path: '/customers',
     name: 'customers',
     component: CustomersPage,
-    meta: { titleKey: 'page.customers.title', moduleKey: 'customers', availability: 'placeholder' },
+    meta: { titleKey: 'page.customers.title', moduleKey: 'customers', availability: 'available', permission: 'customers.read' },
   },
   {
     path: '/conversations',
     name: 'conversations',
     component: ConversationsPage,
-    meta: { titleKey: 'page.conversations.title', moduleKey: 'conversations', availability: 'placeholder' },
+    meta: { titleKey: 'page.conversations.title', moduleKey: 'conversations', availability: 'available', permission: 'conversations.read' },
   },
   {
     path: '/marketing',
     name: 'marketing',
     component: MarketingPage,
-    meta: { titleKey: 'page.marketing.title', moduleKey: 'marketing', availability: 'placeholder' },
+    meta: { titleKey: 'page.marketing.title', moduleKey: 'marketing', availability: 'available', permission: 'notifications.read' },
   },
   {
     path: '/reports',
     name: 'reports',
     component: ReportsPage,
-    meta: { titleKey: 'page.reports.title', moduleKey: 'reports', availability: 'placeholder' },
+    meta: { titleKey: 'page.reports.title', moduleKey: 'reports', availability: 'available', permission: 'reports.read' },
   },
   {
     path: '/settings',
@@ -73,14 +81,28 @@ export const routes: readonly RouteRecordRaw[] = [
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
-export function createAppRouter(history: RouterHistory = createWebHashHistory()): Router {
+export interface RouterOptions {
+  /**
+   * Force the auth guard on or off. Defaults to "on only for a configured build": a bundle
+   * without a backend base URL has nothing to authenticate against, so it keeps rendering
+   * the shell with every module in its blocked state instead of an unusable login form.
+   */
+  enforceAuth?: boolean
+}
+
+export function createAppRouter(
+  history: RouterHistory = createWebHashHistory(),
+  options: RouterOptions = {},
+): Router {
   const router = createRouter({
     history,
     routes: routes as RouteRecordRaw[],
     scrollBehavior: () => ({ top: 0 }),
   })
 
-  if (AUTH_RUNTIME_ENABLED) {
+  const enforceAuth = options.enforceAuth ?? (AUTH_RUNTIME_ENABLED && apiEnv.baseUrl !== null)
+
+  if (enforceAuth) {
     router.beforeEach(
       createAuthGuard({
         getSession: () => useSessionStore().snapshot,

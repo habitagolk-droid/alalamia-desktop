@@ -16,6 +16,11 @@ export interface ApiClientOptions {
   transport?: ApiTransport
   logger?: Logger
   defaultHeaders?: Readonly<Record<string, string>>
+  /**
+   * Supplies the bearer token for each request. The token is held in process memory by
+   * the session store; it is never written to storage and never logged.
+   */
+  tokenProvider?: () => string | null
 }
 
 interface LogContext {
@@ -35,6 +40,7 @@ export class ApiClient {
   private readonly transport: ApiTransport
   private readonly logger: Logger
   private readonly defaultHeaders: Readonly<Record<string, string>>
+  private readonly tokenProvider: (() => string | null) | null
 
   constructor(options: ApiClientOptions = {}) {
     this.baseUrl = normalizeBaseUrl(options.baseUrl ?? null)
@@ -42,6 +48,7 @@ export class ApiClient {
     this.transport = options.transport ?? createFetchTransport()
     this.logger = options.logger ?? createLogger()
     this.defaultHeaders = options.defaultHeaders ?? {}
+    this.tokenProvider = options.tokenProvider ?? null
   }
 
   get isConfigured(): boolean {
@@ -84,7 +91,7 @@ export class ApiClient {
 
     try {
       const response = await this.transport(
-        toTransportRequest(request, url, controller.signal, this.defaultHeaders),
+        toTransportRequest(request, url, controller.signal, this.requestHeaders()),
       )
       const durationMs = Date.now() - startedAt
 
@@ -121,6 +128,13 @@ export class ApiClient {
       clearTimeout(timer)
       callerSignal?.removeEventListener('abort', forwardAbort)
     }
+  }
+
+  private requestHeaders(): Readonly<Record<string, string>> {
+    const headers: Record<string, string> = { ...this.defaultHeaders }
+    const token = this.tokenProvider?.() ?? null
+    if (token !== null && token.length > 0) headers.authorization = `Bearer ${token}`
+    return headers
   }
 
   private normalizeError(error: unknown, context: LogContext): ApiError {

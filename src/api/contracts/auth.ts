@@ -1,25 +1,41 @@
 import type { ContractRegistry } from '../contracts'
 
 /**
- * Logical authentication operations the desktop client will need.
+ * Authentication operations on the business channel.
  *
- * These are operation *names*, not a contract. No endpoint, HTTP method, request body,
- * response shape, token format, lifetime, refresh semantics or permission enumeration is
- * known or claimed here: the Alalamia backend publishes no authentication documentation
- * (no OpenAPI document, no staging host, no token policy).
+ * Source of truth: `habitagolk-droid/platform-core` @ build/full-system
+ * (`routes/api.php`, `PlatformAuthController`), verified against a live local instance on
+ * 2026-12-01. See `docs/API_CONTRACT.md` and `docs/INTEGRATION_TEST_REPORT.md`.
  *
- * Therefore `AUTH_CONTRACTS` stays empty and every authentication call fails with
- * `kind: "contract"` before any network access. Registering an operation requires a
- * verifiable source: an OpenAPI 3 document (or equivalent official documentation) plus a
- * staging host, reviewed with the backend owner.
+ * `auth.refresh` stays out of this registry on purpose: the refresh token lives in the OS
+ * credential store (via Rust) and is sent by the session service, not by page code.
  */
-export type AuthOperation = 'auth.login' | 'auth.refresh' | 'auth.me' | 'auth.logout'
+export type AuthOperation = 'auth.login' | 'auth.me' | 'auth.logout'
 
 export const AUTH_OPERATIONS: readonly AuthOperation[] = Object.freeze([
   'auth.login',
-  'auth.refresh',
   'auth.me',
   'auth.logout',
 ])
 
-export const AUTH_CONTRACTS: ContractRegistry = Object.freeze({})
+/** Declares the desktop client so the backend returns the refresh token in the body. */
+export const DESKTOP_CLIENT_HEADER = 'X-Client-Mode'
+export const DESKTOP_CLIENT_VALUE = 'desktop'
+
+export const AUTH_CONTRACTS: ContractRegistry = Object.freeze({
+  'auth.login': {
+    method: 'POST',
+    path: '/v1/auth/login',
+    source: 'platform-core routes/api.php: POST v1/auth/login',
+  },
+  'auth.me': {
+    method: 'GET',
+    path: '/v1/auth/me',
+    source: 'platform-core routes/api.php: GET v1/auth/me',
+  },
+  'auth.logout': {
+    method: 'POST',
+    path: '/v1/auth/logout',
+    source: 'platform-core routes/api.php: POST v1/auth/logout',
+  },
+})

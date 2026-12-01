@@ -8,12 +8,14 @@ import { useResourceQuery, type ResourceQuery } from './useResourceQuery'
 export function useListResource<T>(
   key: readonly unknown[],
   list: (signal?: AbortSignal) => Promise<T>,
+  options: { enabled?: boolean } = {},
 ): ResourceQuery<T> {
   const session = useSessionStore()
 
   return useResourceQuery<T>({
     key,
     fetcher: list,
+    ...(options.enabled === undefined ? {} : { enabled: options.enabled }),
     onAuthFailure: (status) => {
       session.handleApiFailure(status)
     },

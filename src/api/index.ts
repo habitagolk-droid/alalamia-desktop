@@ -1,4 +1,5 @@
 import { createLogger } from '@/lib/logger'
+import { getAccessToken } from '@/auth/tokenHolder'
 import { ApiClient } from './client'
 import { readApiEnv, type ApiEnvConfig } from './config'
 import { createFetchTransport } from './transport'
@@ -15,6 +16,8 @@ export const apiClient = new ApiClient({
   timeoutMs: env.timeoutMs,
   transport: createFetchTransport(),
   logger: createLogger({ level: import.meta.env.DEV ? 'debug' : 'warn' }),
+  defaultHeaders: { accept: 'application/json' },
+  tokenProvider: getAccessToken,
 })
 
 export const domainServices = createDomainServices(apiClient)

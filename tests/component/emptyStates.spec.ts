@@ -11,7 +11,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-const PLACEHOLDERS = ['conversations', 'marketing', 'reports'] as const
+const PLACEHOLDERS = ['reports'] as const
 
 describe('placeholder modules', () => {
   it.each(PLACEHOLDERS)('shows an explicit unavailable notice and an empty state for %s', async (moduleKey) => {
@@ -41,7 +41,7 @@ describe.each(RESOURCE_MODULES)('%s workspace', (moduleKey) => {
     wrapper = rendered.wrapper
 
     expect(wrapper.find('[data-testid="module-status"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="resource-blocked"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="resource-auth"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="empty-state"]').exists()).toBe(false)
     expect(wrapper.findAll('[data-testid="kpi"]')).toHaveLength(0)
     expect(wrapper.find('table').exists()).toBe(false)

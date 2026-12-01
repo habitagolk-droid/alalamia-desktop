@@ -2,6 +2,8 @@ import type { ApiClient } from '@/api/client'
 import { VERIFIED_CONTRACTS, type ContractRegistry } from '@/api/contracts'
 import { ConversationsService } from './conversations'
 import { CustomersService } from './customers'
+import { DirectoryService } from './directory'
+import { NotificationsService } from './notifications'
 import { OrdersService } from './orders'
 import { ProductsService } from './products'
 
@@ -10,6 +12,8 @@ export interface DomainServices {
   products: ProductsService
   customers: CustomersService
   conversations: ConversationsService
+  directory: DirectoryService
+  notifications: NotificationsService
 }
 
 export function createDomainServices(
@@ -21,5 +25,7 @@ export function createDomainServices(
     products: new ProductsService(client, contracts),
     customers: new CustomersService(client, contracts),
     conversations: new ConversationsService(client, contracts),
+    directory: new DirectoryService(client, contracts),
+    notifications: new NotificationsService(client, contracts),
   }
 }
