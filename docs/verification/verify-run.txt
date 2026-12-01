@@ -1,0 +1,37 @@
+session 3bede07d-4a48-4030-b14b-b162278cc267 started
+PASS  unconfigured build opens the setup wizard
+PASS  wizard advances to the connection step
+PASS  connection probe against the real backend — الخادم متاح، ونقطة المصادقة تستجيب (401 متوقّع قبل تسجيل الدخول). |  | HTTP | 401 | إصدار API | v1 | زمن الاستجابة | 58 
+PASS  readiness items computed from the candidate connection — api:pass,auth:pass,secureStore:warn,settings:pass,network:pass
+PASS  wizard saves the verified connection — http://127.0.0.1:8081/api
+PASS  wizard hands over to the login screen
+PASS  sign in lands in the ERP shell
+SNAP  /tmp/proof-store-picker.png
+PASS  store picker appears for a multi-store session — 2 stores
+PASS  sidebar renders the modules the account may use — dashboard,conversations,customers,orders,products,stores,team,marketing,reports,settings
+SNAP  /tmp/proof-dashboard.png
+PASS  dashboard metrics come from the backend — 2 (2) | 1 (0) | 7 | 1
+PASS  conversations list loads — 1 rows
+PASS  customers come from the real backend — 2 / 2
+PASS  customer detail loads from the backend — عميل تحقق محلي | consents:4
+PASS  orders come from the real backend — 1 / 1
+PASS  order detail loads with line items — LOCAL-1001 / items:1
+SNAP  /tmp/proof-products.png
+PASS  products module reports the unlinked store instead of inventing data — تكامل المنتجات غير مرتبط تكامل منتجات هذا المتجر غير متاح (store_integration_unavailable).
+PASS  stores module lists the account's stores — 1 active marker(s) / 2
+PASS  team module loads members — 1
+PASS  marketing module states its contract gaps — الإرسال معطّل
+PASS  reports module reads the server summary — العملاء 2 المحادثات 1 الرسائل 7 الطلبات 1
+SNAP  /tmp/proof-settings.png
+PASS  settings shows the saved backend and session facts — http://127.0.0.1:8081/api | غير متاح — الجلسة في الذاكرة فقط
+PASS  conversation detail loads its messages — 7 message nodes
+SNAP  /tmp/proof-conversation.png
+PASS  reply is accepted and rendered
+REPLY_TEXT=رد اختبار من تطبيق Desktop 1796135846
+PASS  restart keeps the saved backend — الخادم 127.0.0.1:8081 تغيير الاتصال
+PASS  session restore on this platform — not restored: Linux has no credential store backend (documented; Windows uses Credential Manager)
+  re-login attempt 1: submit enabled=True
+PASS  sign out returns to the login screen
+
+26/26 checks passed
+nohup tauri-driver --port 4444 > /tmp/td.log 2>&1
