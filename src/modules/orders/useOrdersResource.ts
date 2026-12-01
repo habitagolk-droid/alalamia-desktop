@@ -1,22 +1,38 @@
+import { computed, type Ref } from 'vue'
 import { domainServices } from '@/api'
 import { useListResource } from '@/queries/useListResource'
 import type { ResourceQuery } from '@/queries/useResourceQuery'
 
-/**
- * Minimal reader the Orders view depends on. Views never import the HTTP client or the
- * contract registry directly, so activating the module later means registering the
- * contract and supplying typed rows, not rebuilding the page.
- */
+export interface OrderQuery {
+  status?: string
+  search?: string
+  per_page?: number
+}
+
 export interface OrdersReader {
-  list(signal?: AbortSignal): Promise<unknown>
+  list(storeId: string, query: OrderQuery, signal?: AbortSignal): Promise<unknown>
 }
 
 export function createProductionOrdersReader(): OrdersReader {
-  return { list: (signal) => domainServices.orders.list<unknown>(signal ? { signal } : {}) }
+  return {
+    list: (storeId, query, signal) =>
+      domainServices.orders.list<unknown>(storeId, { query: { ...query }, ...(signal ? { signal } : {}) }),
+  }
 }
 
 export function useOrdersResource(
+  storeId: Ref<string | null>,
+  filters: () => OrderQuery,
   getReader: () => OrdersReader = createProductionOrdersReader,
 ): ResourceQuery<unknown> {
-  return useListResource(['orders', 'list'], (signal) => getReader().list(signal))
+  const key = computed(() => ['orders', 'list', storeId.value, filters()] as const)
+  return useListResource(
+    key.value,
+    (signal) => {
+      const store = storeId.value
+      if (store === null) return Promise.reject(new Error('no_active_store'))
+      return getReader().list(store, filters(), signal)
+    },
+    { enabled: storeId.value !== null },
+  )
 }

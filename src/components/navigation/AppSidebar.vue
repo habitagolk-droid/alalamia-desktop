@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { NAVIGATION_GROUPS } from '@/router/navigation'
+import { buildNavigation } from '@/modules/registry'
 import { useAppStore } from '@/stores/app'
+import { useSessionStore } from '@/stores/session'
 import { useI18n } from '@/composables/useI18n'
 
 const store = useAppStore()
+const session = useSessionStore()
 const { t } = useI18n()
 const collapsed = computed(() => store.sidebarCollapsed)
+
+/**
+ * The sidebar is a projection of the module registry filtered by the grants the backend returned,
+ * so an empty menu can only mean "no permission", never "the app failed to load".
+ */
+const groups = computed(() => buildNavigation({ can: (permission) => session.can(permission) }))
 </script>
 
 <template>
@@ -31,7 +39,7 @@ const collapsed = computed(() => store.sidebarCollapsed)
     </div>
 
     <nav class="app-scrollbar flex-1 overflow-y-auto px-2 py-3" :aria-label="t('app.workspace')">
-      <div v-for="group in NAVIGATION_GROUPS" :key="group.key" class="mb-4">
+      <div v-for="group in groups" :key="group.key" class="mb-4" :data-testid="`nav-group-${group.key}`">
         <p
           v-if="!collapsed"
           class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400"
@@ -43,7 +51,7 @@ const collapsed = computed(() => store.sidebarCollapsed)
             <RouterLink
               :to="{ name: item.routeName }"
               :data-testid="`nav-item-${item.key}`"
-              :data-availability="item.availability"
+              :data-availability="item.support === 'partial' ? 'partial' : 'available'"
               :title="collapsed ? t(item.labelKey) : undefined"
               class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
               active-class="bg-brand-50 font-semibold text-brand-700"
@@ -54,10 +62,12 @@ const collapsed = computed(() => store.sidebarCollapsed)
                 {{ t(item.labelKey) }}
               </span>
               <span
-                v-if="!collapsed && item.availability === 'placeholder'"
-                class="ms-auto h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400"
-                :aria-label="t('status.placeholder')"
-              />
+                v-if="!collapsed && item.support === 'partial'"
+                data-testid="nav-partial"
+                class="ms-auto rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700"
+              >
+                {{ t('nav.partial') }}
+              </span>
             </RouterLink>
           </li>
         </ul>
@@ -65,7 +75,7 @@ const collapsed = computed(() => store.sidebarCollapsed)
     </nav>
 
     <div v-if="!collapsed" class="border-t border-slate-200 px-4 py-3">
-      <p class="text-[11px] leading-5 text-slate-400">{{ t('status.placeholderBody') }}</p>
+      <p class="text-[11px] leading-5 text-slate-400">{{ t('app.suite') }}</p>
     </div>
   </aside>
 </template>

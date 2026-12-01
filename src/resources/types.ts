@@ -5,6 +5,7 @@ export type ResourceFailureKind =
   | 'not-configured'
   | 'expired'
   | 'forbidden'
+  | 'not-linked'
   | 'network'
   | 'timeout'
   | 'aborted'
@@ -12,12 +13,17 @@ export type ResourceFailureKind =
   | 'http'
   | 'unknown'
 
+/** The backend answered, but the store has no product connector yet. */
+export const STORE_INTEGRATION_UNAVAILABLE = 'store_integration_unavailable'
+
 export interface ResourceFailure {
   kind: ResourceFailureKind
   status: number | null
   /** Whether a second attempt could plausibly succeed. Contract and auth failures never can. */
   retryable: boolean
   message: string
+  /** Backend `error.code`, so the UI can name a documented state instead of guessing. */
+  code: string | null
 }
 
 export type ResourceStatus = 'loading' | 'ready' | 'empty' | 'blocked' | 'auth' | 'error'
@@ -31,19 +37,32 @@ export interface ResourceState<T> {
 export function classifyResourceFailure(error: unknown): ResourceFailure {
   if (error instanceof ApiError) {
     const status = error.status ?? null
+    const code = error.errorCode
+    const failure = (kind: ResourceFailureKind, retryable: boolean): ResourceFailure => ({
+      kind,
+      status,
+      retryable,
+      message: error.message,
+      code,
+    })
+
     switch (error.kind) {
       case 'contract':
       case 'not-configured':
-        return { kind: error.kind, status, retryable: false, message: error.message }
+        return failure(error.kind, false)
       case 'http':
-        if (error.status === 401) return { kind: 'expired', status, retryable: false, message: error.message }
-        if (error.status === 403) return { kind: 'forbidden', status, retryable: false, message: error.message }
-        return { kind: 'http', status, retryable: false, message: error.message }
+        if (error.status === 401) return failure('expired', false)
+        if (error.status === 403) return failure('forbidden', false)
+        // A 404 the backend documented as "connector not linked" is a known state, not a fault.
+        if (error.status === 404 && error.errorCode === STORE_INTEGRATION_UNAVAILABLE) {
+          return failure('not-linked', false)
+        }
+        return failure('http', false)
       case 'network':
       case 'timeout':
-        return { kind: error.kind, status, retryable: true, message: error.message }
+        return failure(error.kind, true)
       default:
-        return { kind: error.kind, status, retryable: false, message: error.message }
+        return failure(error.kind, false)
     }
   }
 
@@ -52,11 +71,18 @@ export function classifyResourceFailure(error: unknown): ResourceFailure {
     status: null,
     retryable: false,
     message: error instanceof Error ? error.message : 'Unknown resource failure.',
+    code: null,
   }
 }
 
 export function statusForFailure(failure: ResourceFailure): ResourceStatus {
-  if (failure.kind === 'contract' || failure.kind === 'not-configured') return 'blocked'
+  if (
+    failure.kind === 'contract' ||
+    failure.kind === 'not-configured' ||
+    failure.kind === 'not-linked'
+  ) {
+    return 'blocked'
+  }
   if (failure.kind === 'expired' || failure.kind === 'forbidden') return 'auth'
   return 'error'
 }

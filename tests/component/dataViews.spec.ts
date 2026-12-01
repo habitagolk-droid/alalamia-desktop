@@ -17,6 +17,7 @@ const failure = (overrides: Partial<ResourceFailure> = {}): ResourceFailure => (
   status: 500,
   retryable: false,
   message: 'server error',
+  code: null,
   ...overrides,
 })
 

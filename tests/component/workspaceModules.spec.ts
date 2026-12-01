@@ -1,22 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { createPinia, type Pinia } from 'pinia'
+import type { Pinia } from 'pinia'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import PrimeVue from 'primevue/config'
+import Aura from '@primevue/themes/aura'
 import { ApiError } from '@/api/errors'
-import { useSessionStore } from '@/stores/session'
 import { ar } from '@/locales/ar'
+import { useSessionStore } from '@/stores/session'
 import ProductsPage from '@/modules/products/ProductsPage.vue'
 import CustomersPage from '@/modules/customers/CustomersPage.vue'
-import { renderApp } from '../helpers/renderApp'
+import { seedSession } from '../helpers/session'
 
 interface Reader {
-  list(signal?: AbortSignal): Promise<unknown>
+  list(storeId: string, ...rest: never[]): Promise<unknown>
 }
 
-const MODULES = [
-  { key: 'products', path: '/products', title: ar['page.products.title'], empty: ar['empty.products'], component: ProductsPage },
-  { key: 'customers', path: '/customers', title: ar['page.customers.title'], empty: ar['empty.customers'], component: CustomersPage },
-] as const
+const envelope = (rows: unknown[]) => ({ data: rows, meta: { current_page: 1, per_page: 25, total: rows.length, last_page: 1 } })
 
 let wrapper: VueWrapper | undefined
 
@@ -26,14 +25,15 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-async function mountModule(component: (typeof MODULES)[number]['component'], reader: Reader): Promise<Pinia> {
-  const pinia = createPinia()
+async function mountModule(component: typeof ProductsPage | typeof CustomersPage, reader: Reader): Promise<Pinia> {
+  const pinia = seedSession()
   wrapper = mount(component, {
     props: { reader },
     global: {
       plugins: [
         pinia,
         [VueQueryPlugin, { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) }],
+        [PrimeVue, { ripple: false, theme: { preset: Aura } }],
       ],
     },
   })
@@ -41,103 +41,109 @@ async function mountModule(component: (typeof MODULES)[number]['component'], rea
   return pinia
 }
 
+describe.each([
+  { key: 'products', component: ProductsPage, tableId: 'products-table' },
+  { key: 'customers', component: CustomersPage, tableId: 'customers-table' },
+] as const)('$key workspace', ({ component, tableId }) => {
+  it('renders rows supplied by the injected reader', async () => {
+    await mountModule(component as typeof ProductsPage, { list: async () => envelope([{ id: '01a' }, { id: '01b' }]) } as Reader)
+
+    await vi.waitFor(() => expect(wrapper?.find(`[data-testid="${tableId}"]`).exists()).toBe(true))
+    expect(wrapper?.find('[data-testid="resource-blocked"]').exists()).toBe(false)
+  })
+
+  it('shows the module empty state for an empty collection', async () => {
+    await mountModule(component as typeof ProductsPage, { list: async () => envelope([]) } as Reader)
+
+    await vi.waitFor(() => expect(wrapper?.find('[data-testid="empty-state"]').exists()).toBe(true))
+  })
+
+  it('expires the session on 401', async () => {
+    const pinia = await mountModule(component as typeof ProductsPage, {
+      list: async () => {
+        throw new ApiError({ kind: 'http', status: 401, message: 'unauthorized' })
+      },
+    } as Reader)
+
+    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-auth"]').exists()).toBe(true))
+    expect(useSessionStore(pinia).status).toBe('expired')
+  })
+
+  it('keeps permissions on 403 but still blocks the view', async () => {
+    const pinia = await mountModule(component as typeof ProductsPage, {
+      list: async () => {
+        throw new ApiError({ kind: 'http', status: 403, message: 'forbidden' })
+      },
+    } as Reader)
+
+    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-auth"]').exists()).toBe(true))
+    const session = useSessionStore(pinia)
+    expect(session.status).toBe('authenticated')
+    expect(session.permissions.length).toBeGreaterThan(0)
+  })
+
+  it('retries a transient failure through the refresh action', async () => {
+    let offline = true
+    const list = vi.fn(async () => {
+      if (offline) throw new ApiError({ kind: 'network', message: 'offline' })
+      return envelope([{ id: '01a' }])
+    })
+
+    await mountModule(component as typeof ProductsPage, { list } as unknown as Reader)
+    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-error"]').exists()).toBe(true), {
+      timeout: 5000,
+    })
+
+    offline = false
+
+    await wrapper?.get(`[data-testid="${tableId === 'products-table' ? 'products-refresh' : 'customers-search-action'}"]`).trigger('click')
+    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-error"]').exists()).toBe(false))
+  })
+})
+
+describe('products without a store connector', () => {
+  it('names the documented backend state instead of claiming the server is unreachable', async () => {
+    await mountModule(ProductsPage, {
+      list: async () => {
+        throw new ApiError({
+          kind: 'http',
+          status: 404,
+          message: 'Http 404',
+          details: { errorCode: 'store_integration_unavailable' },
+        })
+      },
+    } as unknown as Reader)
+
+    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-blocked"]').exists()).toBe(true))
+    expect(wrapper?.text()).toContain(ar['products.integration.unavailable'])
+    expect(wrapper?.find('[data-testid="resource-error"]').exists()).toBe(false)
+  })
+})
+
 describe('cross-module isolation', () => {
   it('never reuses one module response for another module', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    const plugins = () => [createPinia(), [VueQueryPlugin, { queryClient: client }]] as never[]
+    const pinia = seedSession()
 
     const products = mount(ProductsPage, {
-      props: { reader: { list: async () => [{}, {}] } as Reader },
-      global: { plugins: plugins() },
+      props: { reader: { list: async () => envelope([{}, {}]) } as unknown as never },
+      global: { plugins: [pinia, [VueQueryPlugin, { queryClient: client }], [PrimeVue, { ripple: false, theme: { preset: Aura } }]] },
     })
     const customers = mount(CustomersPage, {
-      props: { reader: { list: async () => [{}, {}, {}] } as Reader },
-      global: { plugins: plugins() },
+      props: { reader: { list: async () => envelope([{}, {}, {}]) } as unknown as never },
+      global: { plugins: [pinia, [VueQueryPlugin, { queryClient: client }], [PrimeVue, { ripple: false, theme: { preset: Aura } }]] },
     })
 
-    await vi.waitFor(() =>
-      expect(products.get('[data-testid="resource-ready-count"]').text()).toBe('2'),
-    )
-    await vi.waitFor(() =>
-      expect(customers.get('[data-testid="resource-ready-count"]').text()).toBe('3'),
-    )
+    await vi.waitFor(() => expect(products.text()).toContain('2 / 2'))
+    await vi.waitFor(() => expect(customers.text()).toContain('3 / 3'))
 
     products.unmount()
     customers.unmount()
   })
 })
 
-describe.each(MODULES)('$key workspace', (module) => {
-  it('blocks without a contract and never touches the network', async () => {
-    vi.mocked(globalThis.fetch).mockClear()
-    const rendered = await renderApp(module.path)
-    wrapper = rendered.wrapper
-
-    expect(wrapper.get('[data-testid="page-title"]').text()).toBe(module.title)
-    expect(wrapper.get('[data-testid="resource-blocked"]').text()).toContain(ar['data.state.blocked.title'])
-    expect(wrapper.get('[data-testid="toolbar-search"]').attributes('disabled')).toBeDefined()
-    expect(wrapper.get('[data-testid="toolbar-hint"]').text()).toBe(ar['data.toolbar.searchDisabled'])
-    expect(wrapper.find('[data-testid="resource-ready"]').exists()).toBe(false)
-    expect(wrapper.find('table').exists()).toBe(false)
-    expect(vi.mocked(globalThis.fetch)).not.toHaveBeenCalled()
-  })
-
-  it('renders the received record count from an injected reader', async () => {
-    await mountModule(module.component, { list: async () => [{}, {}, {}] })
-
-    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-ready"]').exists()).toBe(true))
-    expect(wrapper?.get('[data-testid="resource-ready-count"]').text()).toBe('3')
-    expect(wrapper?.find('[data-testid="data-table"]').exists()).toBe(false)
-    // A search field that filters nothing would be a silent lie; it stays off until a query contract exists.
-    expect(wrapper?.get('[data-testid="toolbar-search"]').attributes('disabled')).toBeDefined()
-    expect(wrapper?.get('[data-testid="toolbar-hint"]').text()).toBe(ar['data.toolbar.searchPendingContract'])
-  })
-
-  it('shows the module empty state for an empty collection', async () => {
-    await mountModule(module.component, { list: async () => [] })
-
-    await vi.waitFor(() => expect(wrapper?.find('[data-testid="empty-state"]').exists()).toBe(true))
-    expect(wrapper?.get('[data-testid="empty-state-body"]').text()).toBe(module.empty)
-  })
-
-  it('expires the session on 401 and offers no retry', async () => {
-    const pinia = await mountModule(module.component, {
-      list: async () => {
-        throw new ApiError({ kind: 'http', status: 401, message: 'unauthorized' })
-      },
-    })
-
-    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-auth"]').exists()).toBe(true))
-    expect(useSessionStore(pinia).status).toBe('expired')
-    expect(wrapper?.find('[data-testid="resource-retry"]').exists()).toBe(false)
-  })
-
-  it('keeps permissions on 403 but still blocks the view', async () => {
-    const pinia = await mountModule(module.component, {
-      list: async () => {
-        throw new ApiError({ kind: 'http', status: 403, message: 'forbidden' })
-      },
-    })
-
-    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-auth"]').exists()).toBe(true))
-    expect(useSessionStore(pinia).status).not.toBe('expired')
-  })
-
-  it('retries a transient failure through the refresh action', async () => {
-    let attempt = 0
-    await mountModule(module.component, {
-      list: async () => {
-        attempt += 1
-        if (attempt === 1) throw new ApiError({ kind: 'parse', message: 'invalid payload' })
-        return [{}]
-      },
-    })
-
-    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-error"]').exists()).toBe(true))
-    expect(wrapper?.find('[data-testid="resource-retry"]').exists()).toBe(false)
-
-    await wrapper?.get('[data-testid="toolbar-refresh"]').trigger('click')
-    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-ready"]').exists()).toBe(true))
-    expect(attempt).toBe(2)
+describe('empty description copy', () => {
+  it('keeps per-module empty copy distinct', () => {
+    expect(ar['empty.products']).not.toBe(ar['empty.customers'])
   })
 })

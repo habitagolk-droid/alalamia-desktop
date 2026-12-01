@@ -68,12 +68,13 @@ describe('operations modules in English', () => {
     expect(rendered.text()).not.toContain(opAr['device.policy.title'])
   })
 
-  it('keeps the conversations state translated and non-operational', async () => {
+  it('keeps the conversations view translated and inert without an active store', async () => {
     const rendered = await renderEnglish('/conversations')
 
     expect(rendered.get('[data-testid="page-title"]').text()).toBe('Conversations')
-    expect(rendered.get('[data-testid="module-status"]').text()).toContain('Not available yet')
-    expect(rendered.get('[data-testid="empty-state-body"]').text()).toBe(localeEn['empty.conversations'])
-    expect(rendered.text()).not.toContain(ar['empty.conversations'])
+    expect(rendered.find('[data-testid="module-status"]').exists()).toBe(false)
+    expect(rendered.get('[data-testid="resource-auth"]').text()).toContain(localeEn['data.state.auth.title'])
+    expect(rendered.text()).not.toContain(ar['data.state.auth.title'])
+    expect(rendered.findAll('table')).toHaveLength(0)
   })
 })

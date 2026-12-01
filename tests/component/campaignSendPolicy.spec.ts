@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { renderApp } from '../helpers/renderApp'
 import { operationsDictionaries } from '@/operations/i18n'
+import { getModuleReadiness } from '@/operations/contracts'
 
 const ar = operationsDictionaries.ar
 const en = operationsDictionaries.en
@@ -24,7 +25,9 @@ describe('campaign send policy', () => {
     expect(card.text()).toContain(ar['campaign.policy.title'])
     expect(card.text()).toContain(ar['campaign.policy.body'])
     expect(wrapper.get('[data-testid="campaign-policy-state"]').text()).toBe(ar['campaign.policy.state'])
-    expect(wrapper.get('[data-testid="campaign-policy-blocked"]').text()).toContain('6')
+    expect(wrapper.get('[data-testid="campaign-policy-blocked"]').text()).toContain(
+      String(getModuleReadiness('marketing').missingRequired.length),
+    )
     expect(wrapper.get('[data-testid="campaign-policy-no-send"]').text()).toBe(
       ar['campaign.policy.noSend'],
     )

@@ -1,3 +1,6 @@
+import { invoke } from '@tauri-apps/api/core'
+import { isTauriRuntime } from '@/lib/tauri'
+
 export interface SessionVault {
   save(serialized: string): Promise<void>
   load(): Promise<string | null>
@@ -5,9 +8,7 @@ export interface SessionVault {
 }
 
 export class SecureStorageUnavailableError extends Error {
-  constructor(
-    message = 'Secure session storage backend is not available in this build.',
-  ) {
+  constructor(message = 'Secure session storage is not available in this build.') {
     super(message)
     this.name = 'SecureStorageUnavailableError'
   }
@@ -17,25 +18,33 @@ export class SecureStorageUnavailableError extends Error {
 export const SESSION_STORAGE_BACKEND = 'os-keychain' as const
 
 /**
- * Runtime vault. It fails closed on purpose: until the OS keychain backend
- * (Windows Credential Manager) is implemented and the session contract is documented,
- * nothing may be persisted. There is deliberately no fallback to localStorage,
- * sessionStorage, IndexedDB or text files.
+ * Runtime vault backed by the Rust credential-store commands (Windows Credential Manager).
+ * Outside the Tauri runtime, and on platforms without a credential store, it fails closed:
+ * there is no fallback to localStorage, sessionStorage, IndexedDB or text files.
  */
 export function createSessionVault(): SessionVault {
-  const unavailable = (): Promise<never> =>
-    Promise.reject(new SecureStorageUnavailableError())
+  if (!isTauriRuntime()) {
+    const unavailable = (): Promise<never> => Promise.reject(new SecureStorageUnavailableError())
+    return { save: unavailable, load: unavailable, clear: unavailable }
+  }
 
   return {
-    save: unavailable,
-    load: unavailable,
-    clear: unavailable,
+    async save(serialized: string): Promise<void> {
+      await invoke('vault_save', { secret: serialized })
+    },
+    async load(): Promise<string | null> {
+      const stored = await invoke<string | null>('vault_load')
+      return typeof stored === 'string' && stored.length > 0 ? stored : null
+    },
+    async clear(): Promise<void> {
+      await invoke('vault_clear')
+    },
   }
 }
 
 /**
- * Test-only in-memory vault. Must never be wired into application code: it keeps
- * session material in process memory for assertions and disappears with the test.
+ * Test-only in-memory vault. Must never be wired into application code: it keeps session
+ * material in process memory for assertions and disappears with the test.
  */
 export function createMemoryVault(): SessionVault & { peek(): string | null } {
   let value: string | null = null

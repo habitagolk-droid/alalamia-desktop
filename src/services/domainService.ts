@@ -4,6 +4,7 @@ import { applyPathParams, resolveContract, VERIFIED_CONTRACTS, type ContractKey,
 export interface CallOptions {
   query?: Readonly<Record<string, string | number | boolean | undefined>>
   pathParams?: Readonly<Record<string, string | number>>
+  body?: unknown
   signal?: AbortSignal
   timeoutMs?: number
 }
@@ -25,6 +26,7 @@ export abstract class DomainService {
       path: applyPathParams(contract.path, options.pathParams),
     }
     if (options.query) request.query = options.query
+    if (options.body !== undefined) request.body = options.body
     if (options.signal) request.signal = options.signal
     if (options.timeoutMs !== undefined) request.timeoutMs = options.timeoutMs
     return await this.client.request<T>(request)

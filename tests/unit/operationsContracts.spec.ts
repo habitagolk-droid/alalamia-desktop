@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  VERIFIED_CONTRACTS,
   type ContractKey,
   type ContractRegistry,
   type EndpointContract,
@@ -34,14 +33,17 @@ describe('operations requirement catalog', () => {
     }
   })
 
-  it('treats every required operation as missing while the registry is empty', () => {
-    expect(Object.keys(VERIFIED_CONTRACTS)).toHaveLength(0)
-
+  it('marks a requirement registered only when the registry holds that exact operation', () => {
     for (const module of OPERATIONS_MODULES) {
       const readiness = getModuleReadiness(module)
-      expect(readiness.contractsReady).toBe(false)
-      expect(readiness.missingRequired.length).toBeGreaterThan(0)
-      expect(readiness.requirements.every((requirement) => !requirement.registered)).toBe(true)
+      for (const requirement of readiness.requirements) {
+        expect(requirement.registered).toBe(isOperationRegistered(requirement.operation))
+      }
+      expect(readiness.missingRequired).toEqual(
+        readiness.requirements
+          .filter((requirement) => requirement.required && !requirement.registered)
+          .map((requirement) => requirement.operation),
+      )
     }
   })
 })
@@ -91,7 +93,7 @@ describe('operations readiness evaluation', () => {
   })
 
   it('does not count inherited properties or unknown identifiers', () => {
-    expect(isOperationRegistered('conversations.list')).toBe(false)
+    expect(isOperationRegistered('conversations.list')).toBe(true)
     expect(isOperationRegistered('toString', partial)).toBe(false)
     expect(isOperationRegistered('conversations.unknown', partial)).toBe(false)
   })
@@ -131,7 +133,9 @@ describe('operations readiness summary', () => {
   it('uses contractsReady only when every requested module is complete', () => {
     const blocked = summariseReadiness(getAllReadiness(['reports', 'devices']))
     expect(blocked.contractsReady).toBe(false)
-    expect(blocked.percent).toBe(0)
+    expect(blocked.registered).toBeLessThan(blocked.total)
+    expect(blocked.percent).toBeGreaterThan(0)
+    expect(blocked.percent).toBeLessThan(100)
 
     const complete: Partial<Record<ContractKey, EndpointContract>> = {}
     for (const requirement of MODULE_REQUIREMENTS.reports) {

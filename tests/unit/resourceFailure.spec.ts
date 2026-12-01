@@ -58,6 +58,25 @@ describe('resource failure classification', () => {
     expect(statusForFailure(failure)).toBe('error')
   })
 
+  it('reads a documented 404 as a named state, not as a server fault', () => {
+    const notLinked = classifyResourceFailure(
+      new ApiError({
+        kind: 'http',
+        status: 404,
+        message: 'Http 404',
+        details: { errorCode: 'store_integration_unavailable' },
+      }),
+    )
+    const other404 = classifyResourceFailure(new ApiError({ kind: 'http', status: 404, message: 'Http 404' }))
+
+    expect(notLinked.kind).toBe('not-linked')
+    expect(notLinked.code).toBe('store_integration_unavailable')
+    expect(notLinked.retryable).toBe(false)
+    expect(statusForFailure(notLinked)).toBe('blocked')
+    expect(other404.kind).toBe('http')
+    expect(statusForFailure(other404)).toBe('error')
+  })
+
   it('handles non-Api errors without leaking details', () => {
     expect(classifyResourceFailure(new Error('boom')).kind).toBe('unknown')
     expect(classifyResourceFailure('boom').kind).toBe('unknown')

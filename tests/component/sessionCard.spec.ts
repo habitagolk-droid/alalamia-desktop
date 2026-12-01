@@ -13,17 +13,16 @@ afterEach(() => {
 })
 
 describe('session status card', () => {
-  it('reports an unconfigured session with no permissions', async () => {
+  it('reports an anonymous session with no permissions', async () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem')
     const rendered = await renderApp('/')
     wrapper = rendered.wrapper
 
     const card = wrapper.get('[data-testid="session-card"]')
-    expect(card.get('[data-testid="session-status"]').text()).toBe(ar['session.status.unconfigured'])
+    expect(card.get('[data-testid="session-status"]').text()).toBe(ar['session.status.anonymous'])
     expect(card.get('[data-testid="session-permissions"]').text()).toBe(ar['session.permissions.none'])
     expect(card.get('[data-testid="session-subject"]').text()).toBe('—')
     expect(card.get('[data-testid="session-storage"]').text()).toContain('Windows Credential Manager')
-    expect(card.text()).toContain(ar['session.contractPending'])
 
     expect(setItem).not.toHaveBeenCalled()
   })
@@ -33,8 +32,8 @@ describe('session status card', () => {
     wrapper = rendered.wrapper
 
     const card = wrapper.get('[data-testid="session-card"]')
+    expect(card.text()).toContain(ar['session.status.anonymous'])
     expect(card.text()).not.toContain(ar['session.status.authenticated'])
-    expect(card.text()).not.toContain(ar['session.status.anonymous'])
   })
 
   it('translates the session card', async () => {
@@ -45,7 +44,7 @@ describe('session status card', () => {
     await flushPromises()
 
     const card = wrapper.get('[data-testid="session-card"]')
-    expect(card.get('[data-testid="session-status"]').text()).toBe(en['session.status.unconfigured'])
+    expect(card.get('[data-testid="session-status"]').text()).toBe(en['session.status.anonymous'])
     expect(card.get('[data-testid="session-permissions"]').text()).toBe(en['session.permissions.none'])
   })
 })

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { useI18n } from '@/composables/useI18n'
+import type { MessageKey } from '@/locales'
 import type { ResourceFailure, ResourceStatus } from '@/resources/types'
 
 const props = withDefaults(
@@ -11,8 +12,15 @@ const props = withDefaults(
     emptyTitle?: string
     emptyDescription?: string
     emptyIcon?: string
+    /** Overrides for the blocked card, so a known state can be named instead of described generically. */
+    blockedTitleKey?: MessageKey
+    blockedBodyKey?: MessageKey
   }>(),
-  { failure: null },
+  {
+    failure: null,
+    blockedTitleKey: 'data.state.blocked.title',
+    blockedBodyKey: 'data.state.blocked.body',
+  },
 )
 
 const emit = defineEmits<{ retry: [] }>()
@@ -46,8 +54,8 @@ const failureDetail = computed(() => props.failure?.message ?? '')
       aria-live="polite"
       class="rounded-2xl border border-amber-200 bg-amber-50/60 px-5 py-6"
     >
-      <h2 class="text-sm font-semibold text-amber-800">{{ t('data.state.blocked.title') }}</h2>
-      <p class="mt-1 max-w-2xl text-xs leading-6 text-amber-700">{{ t('data.state.blocked.body') }}</p>
+      <h2 class="text-sm font-semibold text-amber-800">{{ t(props.blockedTitleKey) }}</h2>
+      <p class="mt-1 max-w-2xl text-xs leading-6 text-amber-700">{{ t(props.blockedBodyKey) }}</p>
     </div>
 
     <div

@@ -9,10 +9,10 @@ beforeEach(() => {
 })
 
 describe('session store', () => {
-  it('starts unconfigured with no grants while authentication is not wired', () => {
+  it('starts anonymous with no grants until a session is established', () => {
     const store = useSessionStore()
 
-    expect(store.status).toBe('unconfigured')
+    expect(store.status).toBe('anonymous')
     expect(store.permissions).toEqual([])
     expect(store.isAuthenticated).toBe(false)
     expect(store.can('orders.read')).toBe(false)
@@ -54,7 +54,7 @@ describe('session store', () => {
 
     store.establish({ subject: 'employee-1', permissions: ['orders.read'], expiresAt: null }, NOW)
     store.reset()
-    expect(store.status).toBe('unconfigured')
+    expect(store.status).toBe('anonymous')
     expect(store.can('orders.read')).toBe(false)
   })
 

@@ -83,6 +83,10 @@ jobs:
     name: Windows MSI build
     runs-on: windows-latest
     needs: [frontend, rust]
+    env:
+      # Optional: set the repository variable ALALAMIA_API_BASE_URL to bake a backend URL into the
+      # installer. Unset builds stay "unconfigured" and refuse to authenticate (secure default).
+      VITE_ALALAMIA_API_BASE_URL: ${{ vars.ALALAMIA_API_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
 

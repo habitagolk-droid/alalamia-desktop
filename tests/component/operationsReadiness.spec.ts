@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { VueWrapper } from '@vue/test-utils'
 import { renderApp } from '../helpers/renderApp'
 import { operationsDictionaries } from '@/operations/i18n'
+import { countRequired, getModuleReadiness } from '@/operations/contracts'
 
 const messages = operationsDictionaries.ar
 
@@ -65,21 +66,28 @@ describe('operations readiness panel', () => {
     const rendered = await renderApp('/conversations')
     wrapper = rendered.wrapper
 
+    const counts = countRequired(getModuleReadiness('conversations'))
     const overall = wrapper.get('[data-testid="readiness-overall"]')
-    expect(overall.text()).toContain(messages['readiness.overallSummary'].replace('{registered}', '0').replace('{total}', '5'))
+    expect(overall.text()).toContain(
+      messages['readiness.overallSummary']
+        .replace('{registered}', String(counts.registered))
+        .replace('{total}', String(counts.total)),
+    )
     expect(wrapper.get('[data-testid="readiness-conversations-count"]').text()).toBe(
-      messages['readiness.moduleSummary'].replace('{registered}', '0').replace('{total}', '5'),
+      messages['readiness.moduleSummary']
+        .replace('{registered}', String(counts.registered))
+        .replace('{total}', String(counts.total)),
     )
 
     const progress = wrapper.get('[role="progressbar"]')
-    expect(progress.attributes('aria-valuenow')).toBe('0')
-    expect(progress.attributes('aria-valuemax')).toBe('5')
+    expect(progress.attributes('aria-valuenow')).toBe(String(counts.registered))
+    expect(progress.attributes('aria-valuemax')).toBe(String(counts.total))
     expect(progress.attributes('aria-valuemin')).toBe('0')
     expect(progress.attributes('aria-label')).toBe(messages['readiness.progressLabel'])
     expect(progress.attributes('aria-valuetext')).toBe(
       messages['readiness.progressValue']
-        .replace('{registered}', '0')
-        .replace('{total}', '5'),
+        .replace('{registered}', String(counts.registered))
+        .replace('{total}', String(counts.total)),
     )
   })
 

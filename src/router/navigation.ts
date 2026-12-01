@@ -1,30 +1,31 @@
-import type { NavigationGroup } from '@/types/navigation'
+import { MODULES, moduleAvailability } from '@/modules/registry'
+import type { NavigationGroup, NavigationGroupKey, NavigationItem } from '@/types/navigation'
+import type { MessageKey } from '@/locales'
 
-export const NAVIGATION_GROUPS: readonly NavigationGroup[] = [
-  {
-    key: 'operations',
-    labelKey: 'nav.group.operations',
-    items: [
-      { key: 'dashboard', routeName: 'dashboard', icon: 'pi pi-th-large', labelKey: 'nav.dashboard', availability: 'available' },
-      { key: 'orders', routeName: 'orders', icon: 'pi pi-shopping-bag', labelKey: 'nav.orders', availability: 'placeholder' },
-      { key: 'products', routeName: 'products', icon: 'pi pi-box', labelKey: 'nav.products', availability: 'placeholder' },
-      { key: 'customers', routeName: 'customers', icon: 'pi pi-users', labelKey: 'nav.customers', availability: 'placeholder' },
-      { key: 'conversations', routeName: 'conversations', icon: 'pi pi-comments', labelKey: 'nav.conversations', availability: 'placeholder' },
-    ],
-  },
-  {
-    key: 'growth',
-    labelKey: 'nav.group.growth',
-    items: [
-      { key: 'marketing', routeName: 'marketing', icon: 'pi pi-megaphone', labelKey: 'nav.marketing', availability: 'placeholder' },
-      { key: 'reports', routeName: 'reports', icon: 'pi pi-chart-bar', labelKey: 'nav.reports', availability: 'placeholder' },
-    ],
-  },
-  {
-    key: 'system',
-    labelKey: 'nav.group.system',
-    items: [
-      { key: 'settings', routeName: 'settings', icon: 'pi pi-cog', labelKey: 'nav.settings', availability: 'available' },
-    ],
-  },
-]
+const GROUP_LABELS: Readonly<Record<NavigationGroupKey, MessageKey>> = {
+  operations: 'nav.group.operations',
+  growth: 'nav.group.growth',
+  platform: 'nav.group.platform',
+  system: 'nav.group.system',
+}
+
+const GROUP_ORDER: readonly NavigationGroupKey[] = ['operations', 'growth', 'platform', 'system']
+
+/**
+ * Static view of every registered module. The shell renders a permission-filtered view
+ * (`buildNavigation` in the module registry); this constant stays for readiness panels that
+ * describe the product surface itself.
+ */
+export const NAVIGATION_GROUPS: readonly NavigationGroup[] = GROUP_ORDER.map((key) => ({
+  key,
+  labelKey: GROUP_LABELS[key],
+  items: MODULES.filter((module) => module.group === key).map(
+    (module): NavigationItem => ({
+      key: module.key,
+      routeName: module.routeName as NavigationItem['routeName'],
+      icon: module.icon,
+      labelKey: module.labelKey,
+      availability: moduleAvailability(module),
+    }),
+  ),
+})).filter((group) => group.items.length > 0)

@@ -6,17 +6,19 @@ import Tag from 'primevue/tag'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SessionStatusCard from '@/modules/dashboard/SessionStatusCard.vue'
+import StoreMetricsCard from '@/modules/dashboard/StoreMetricsCard.vue'
 import { useI18n } from '@/composables/useI18n'
 import { useConnectionState } from '@/composables/useConnectionState'
 import { useAppMetadataQuery } from '@/queries/appMetadata'
 import { isTauriRuntime } from '@/lib/tauri'
-import { apiEnv } from '@/api'
+import { useAppLifecycleStore } from '@/app/lifecycle'
 import { VERIFIED_CONTRACTS } from '@/api/contracts'
 import { AUTH_RUNTIME_ENABLED } from '@/auth/runtime'
 import { NAVIGATION_GROUPS } from '@/router/navigation'
 
 const { t } = useI18n()
 const { connection } = useConnectionState()
+const lifecycle = useAppLifecycleStore()
 const inTauri = isTauriRuntime()
 const { data: metadata, isPending } = useAppMetadataQuery()
 
@@ -28,11 +30,7 @@ const availableModules = computed(() => modules.value.filter((item) => item.avai
 const authRuntimeLabel = computed(() =>
   AUTH_RUNTIME_ENABLED ? t('dashboard.contracts.enabled') : t('dashboard.contracts.disabled'),
 )
-const baseUrlLabel = computed(() =>
-  connection.value.hasBaseUrl && apiEnv.baseUrl !== null
-    ? apiEnv.baseUrl
-    : t('dashboard.connection.unset'),
-)
+const baseUrlLabel = computed(() => lifecycle.settings.apiBaseUrl ?? t('dashboard.connection.unset'))
 </script>
 
 <template>
@@ -41,6 +39,8 @@ const baseUrlLabel = computed(() =>
       :title="t('page.dashboard.title')"
       :description="t('page.dashboard.description')"
     />
+
+    <StoreMetricsCard />
 
     <div class="grid gap-4 lg:grid-cols-2">
       <Card data-testid="identity-card">
@@ -103,7 +103,7 @@ const baseUrlLabel = computed(() =>
             <div class="flex items-center justify-between gap-3">
               <dt class="text-xs font-medium text-slate-500">{{ t('dashboard.connection.timeout') }}</dt>
               <dd class="font-mono text-sm text-slate-900" dir="ltr">
-                {{ apiEnv.timeoutMs }} {{ t('unit.milliseconds') }}
+                {{ lifecycle.settings.timeoutMs }} {{ t('unit.milliseconds') }}
               </dd>
             </div>
           </dl>
