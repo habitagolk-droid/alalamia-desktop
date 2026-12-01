@@ -95,9 +95,9 @@
 حزمة Windows لا تُبنى على Linux. الوظيفة `windows-msi` في `CI` تبني `npx tauri build --bundles msi`
 على `windows-latest` وترفع `alalamia-desktop-msi` كأثر. رابط التشغيل لهذا الرأس:
 
-- التشغيل: https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46669924147 (الرأس `acff6fe`)
-- النتيجة: `Frontend` نجح، `Rust (fmt + clippy + test)` نجح، `Windows MSI build` نجح
-- الأثر: `alalamia-desktop-msi` بحجم 4,017,251 بايت (~3.8 MiB)
+- التشغيل النهائي: https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46671614253 (الرأس `71d45f7`)
+- النتيجة: `Frontend (typecheck + build)` نجح، `Rust (fmt + clippy + test)` نجح، `Windows MSI build` نجح
+- الأثر: `alalamia-desktop-msi` (~3.8 MiB) من التشغيل نفسه
 
 ## 8. القيود المعروفة
 
