@@ -35,6 +35,7 @@ export const useSessionStore = defineStore('session', () => {
   const persisted = ref(false)
   const activeStoreId = ref<string | null>(null)
   const lastError = ref<string | null>(null)
+  let restoreInFlight: Promise<boolean> | null = null
 
   const status = computed(() => snapshot.value.status)
   const subject = computed(() => snapshot.value.subject)
@@ -123,9 +124,21 @@ export const useSessionStore = defineStore('session', () => {
     }
   }
 
-  /** Re-establishes a session from the stored refresh token, if the platform holds one. */
+  /**
+   * Re-establishes a session from the stored refresh token, if the platform holds one.
+   * Concurrent callers (app bootstrap, router guard, a view retrying) await one attempt.
+   */
   async function restoreSession(): Promise<boolean> {
     if (!AUTH_RUNTIME_ENABLED) return false
+    if (restoreInFlight === null) {
+      restoreInFlight = runRestore().finally(() => {
+        restoreInFlight = null
+      })
+    }
+    return restoreInFlight
+  }
+
+  async function runRestore(): Promise<boolean> {
     apply(startAuthorization())
     try {
       const established = await getSessionGateway().restore()

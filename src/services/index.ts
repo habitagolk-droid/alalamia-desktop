@@ -6,6 +6,8 @@ import { DirectoryService } from './directory'
 import { NotificationsService } from './notifications'
 import { OrdersService } from './orders'
 import { ProductsService } from './products'
+import { ReportsService } from './reports'
+import { IntegrationsService } from './integrations'
 
 export interface DomainServices {
   orders: OrdersService
@@ -14,6 +16,8 @@ export interface DomainServices {
   conversations: ConversationsService
   directory: DirectoryService
   notifications: NotificationsService
+  reports: ReportsService
+  integrations: IntegrationsService
 }
 
 export function createDomainServices(
@@ -27,5 +31,7 @@ export function createDomainServices(
     conversations: new ConversationsService(client, contracts),
     directory: new DirectoryService(client, contracts),
     notifications: new NotificationsService(client, contracts),
+    reports: new ReportsService(client, contracts),
+    integrations: new IntegrationsService(client, contracts),
   }
 }

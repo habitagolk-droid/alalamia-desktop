@@ -11,29 +11,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-const PLACEHOLDERS = ['reports'] as const
-
-describe('placeholder modules', () => {
-  it.each(PLACEHOLDERS)('shows an explicit unavailable notice and an empty state for %s', async (moduleKey) => {
-    const rendered = await renderApp(`/${moduleKey}`)
-    wrapper = rendered.wrapper
-
-    const status = wrapper.get('[data-testid="module-status"]')
-    expect(status.text()).toContain(ar['status.placeholder'])
-    expect(status.text()).toContain(ar['status.planned'])
-
-    const empty = wrapper.get('[data-testid="empty-state"]')
-    expect(empty.get('[data-testid="empty-state-title"]').text()).toBe(ar['empty.title'])
-    expect(empty.get('[data-testid="empty-state-body"]').text()).toBe(ar[`empty.${moduleKey}`])
-
-    // No invented records, counters or charts on unimplemented modules.
-    expect(wrapper.findAll('[data-testid="kpi"]')).toHaveLength(0)
-    expect(wrapper.findAll('[data-testid="data-table"]')).toHaveLength(0)
-    expect(wrapper.find('table').exists()).toBe(false)
-  })
-})
-
-const RESOURCE_MODULES = ['orders', 'products', 'customers'] as const
+const RESOURCE_MODULES = ['orders', 'products', 'customers', 'reports'] as const
 
 describe.each(RESOURCE_MODULES)('%s workspace', (moduleKey) => {
   it('renders the resource view, not a bare placeholder, and still shows no records', async () => {

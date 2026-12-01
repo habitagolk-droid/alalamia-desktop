@@ -1,6 +1,7 @@
 import { computed, onScopeDispose, watch, type ComputedRef } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { isRetryable } from '@/operations/retry'
+import { useNetworkState } from '@/composables/useNetworkState'
 import {
   classifyResourceFailure,
   isEmptyResource,
@@ -59,6 +60,20 @@ export function useResourceQuery<T>(options: ResourceQueryOptions<T>): ResourceQ
       void cancel()
     })
   }
+
+  const { online } = useNetworkState()
+  watch(
+    () => online.value,
+    (isOnline, wasOnline) => {
+      if (isOnline !== true || wasOnline !== false) return
+      const error = query.error.value
+      if (error === null || error === undefined) return
+      if (!classifyResourceFailure(error).retryable) return
+      void query.refetch().catch(() => {
+        // The reconnect attempt is best effort; `state` still reports the failure.
+      })
+    },
+  )
 
   watch(
     () => query.error.value,

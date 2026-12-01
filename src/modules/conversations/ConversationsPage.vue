@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
+import Dialog from 'primevue/dialog'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
@@ -21,11 +22,19 @@ import {
   type MemberRow,
 } from '@/modules/shared/models'
 import { useSessionStore } from '@/stores/session'
+import {
+  createProductionConversationActions,
+  type ConversationActions,
+} from './actions'
 
 const props = defineProps<{
   reader?: (storeId: string, query: ConversationQuery) => Promise<unknown>
   detailReader?: (storeId: string, conversationId: string) => Promise<unknown>
+  actions?: ConversationActions
 }>()
+
+const productionActions = createProductionConversationActions()
+const writeActions = (): ConversationActions => props.actions ?? productionActions
 
 const { t } = useI18n()
 const session = useSessionStore()
@@ -40,6 +49,8 @@ const busy = ref(false)
 const reply = ref('')
 const members = ref<MemberRow[]>([])
 const assignee = ref<string | null>(null)
+const confirmCloseOpen = ref(false)
+const priorities = ['low', 'normal', 'high', 'urgent'] as const
 
 const defaultReader = (store: string, query: ConversationQuery) =>
   domainServices.conversations.list<unknown>({ storeId: store, query: { ...query } })
@@ -117,7 +128,7 @@ async function sendReply(): Promise<void> {
   const id = selectedId.value
   if (body.length === 0 || id === null || storeId.value === null) return
   await run(async () => {
-    await domainServices.conversations.reply(id, body, { storeId: storeId.value as string })
+    await writeActions().reply(storeId.value as string, id, body)
     reply.value = ''
   })
 }
@@ -125,13 +136,26 @@ async function sendReply(): Promise<void> {
 async function assignTo(userId: string): Promise<void> {
   const id = selectedId.value
   if (id === null || storeId.value === null) return
-  await run(() => domainServices.conversations.assign(id, userId, { storeId: storeId.value as string }))
+  await run(() => writeActions().assign(storeId.value as string, id, userId))
 }
 
 async function closeConversation(): Promise<void> {
   const id = selectedId.value
   if (id === null || storeId.value === null) return
-  await run(() => domainServices.conversations.close(id, { storeId: storeId.value as string }))
+  confirmCloseOpen.value = false
+  await run(() => writeActions().close(storeId.value as string, id))
+}
+
+async function reopenConversation(): Promise<void> {
+  const id = selectedId.value
+  if (id === null || storeId.value === null) return
+  await run(() => writeActions().reopen(storeId.value as string, id))
+}
+
+async function changePriority(priority: string): Promise<void> {
+  const id = selectedId.value
+  if (id === null || storeId.value === null || detail.value?.priority === priority) return
+  await run(() => writeActions().setPriority(storeId.value as string, id, priority))
 }
 
 watch(storeId, () => {
@@ -266,6 +290,30 @@ const canAssign = computed(() => session.can('conversations.assign'))
               />
             </div>
 
+            <div v-if="canAssign" class="mt-3 flex items-center gap-2" data-testid="priority-row">
+              <span class="text-xs text-slate-500">{{ t('conversations.priority.label') }}</span>
+              <Select
+                :model-value="detail.priority"
+                :options="[...priorities]"
+                data-testid="priority-select"
+                class="w-36"
+                :disabled="busy"
+                @update:model-value="(value) => typeof value === 'string' && changePriority(value)"
+              />
+            </div>
+
+            <div v-if="detail.status === 'closed'" class="mt-3">
+              <Button
+                :label="t('conversations.reopen.action')"
+                icon="pi pi-replay"
+                severity="secondary"
+                size="small"
+                :loading="busy"
+                data-testid="reopen-action"
+                @click="reopenConversation()"
+              />
+            </div>
+
             <template v-if="canReply && detail.status !== 'closed'">
               <Textarea
                 v-model="reply"
@@ -289,7 +337,7 @@ const canAssign = computed(() => session.can('conversations.assign'))
                   text
                   :loading="busy"
                   data-testid="close-action"
-                  @click="closeConversation()"
+                  @click="confirmCloseOpen = true"
                 />
               </div>
             </template>
@@ -297,6 +345,31 @@ const canAssign = computed(() => session.can('conversations.assign'))
         </aside>
       </div>
     </ResourceSection>
+
+    <Dialog
+      v-model:visible="confirmCloseOpen"
+      modal
+      :header="t('conversations.confirm.close.title')"
+      :style="{ width: '24rem' }"
+      data-testid="close-confirm"
+    >
+      <p class="text-sm text-slate-600">{{ t('conversations.confirm.close.body') }}</p>
+      <div class="mt-4 flex justify-end gap-2">
+        <Button
+          :label="t('common.cancel')"
+          severity="secondary"
+          text
+          data-testid="close-cancel"
+          @click="confirmCloseOpen = false"
+        />
+        <Button
+          :label="t('common.confirm')"
+          severity="danger"
+          data-testid="close-confirm-action"
+          @click="closeConversation()"
+        />
+      </div>
+    </Dialog>
 
     <OperationsReadinessPanel :modules="['conversations']" />
   </div>

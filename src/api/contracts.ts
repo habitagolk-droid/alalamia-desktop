@@ -26,6 +26,10 @@ export type DataContractKey =
   | 'conversations.priority'
   | 'members.list'
   | 'notifications.list'
+  | 'notifications.detail'
+  | 'conversations.reopen'
+  | 'reports.summary'
+  | 'integrations.status'
 
 export type ContractKey = DataContractKey | AuthOperation
 
@@ -111,6 +115,26 @@ const BUSINESS_CONTRACTS: ContractRegistry = Object.freeze({
     method: 'POST',
     path: `${STORE}/conversations/{conversation}/priority`,
     source: 'StoreConversationsController::priority: POST .../priority',
+  },
+  'conversations.reopen': {
+    method: 'POST',
+    path: `${STORE}/conversations/{conversation}/reopen`,
+    source: 'StoreConversationsController::reopen: POST .../reopen',
+  },
+  'notifications.detail': {
+    method: 'GET',
+    path: `${STORE}/notifications/{notification}`,
+    source: 'StoreNotificationsController::show: GET .../notifications/{notification}',
+  },
+  'reports.summary': {
+    method: 'GET',
+    path: `${STORE}/reports/summary`,
+    source: 'StoreReportsController::summary: GET .../reports/summary',
+  },
+  'integrations.status': {
+    method: 'GET',
+    path: `${STORE}/integrations/status`,
+    source: 'StoreIntegrationController::status: GET .../integrations/status',
   },
 })
 

@@ -114,6 +114,29 @@ describe('login page', () => {
     expect(wrapper?.get('[data-testid="login-error"]').text()).toBe(ar['auth.error.throttled'])
   })
 
+  it('enables sign-in when no override is passed and the build has a base URL', async () => {
+    vi.stubEnv('VITE_ALALAMIA_API_BASE_URL', 'https://api.alalamia.invalid')
+    vi.resetModules()
+
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const router = createAppRouter(createMemoryHistory(), { enforceAuth: true })
+    await router.push('/login')
+    await router.isReady()
+
+    const LoginPage = (await import('@/modules/auth/LoginPage.vue')).default
+    wrapper = mount(LoginPage, {
+      global: { plugins: [pinia, router, [PrimeVue, { ripple: false, theme: { preset: Aura } }]] },
+    })
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="login-unconfigured"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="login-submit"]').attributes('disabled')).toBeUndefined()
+
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
   it('disables sign-in when the build has no backend base URL', async () => {
     setSessionGateway(gateway({}))
     await mountLogin('/login', false)

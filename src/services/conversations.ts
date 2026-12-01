@@ -47,6 +47,13 @@ export class ConversationsService extends DomainService {
     })
   }
 
+  reopen<T = unknown>(conversationId: string, { storeId, ...options }: ConversationOptions): Promise<T> {
+    return this.call<T>('conversations.reopen', {
+      ...options,
+      pathParams: { store: storeId, conversation: conversationId },
+    })
+  }
+
   setPriority<T = unknown>(
     conversationId: string,
     priority: string,

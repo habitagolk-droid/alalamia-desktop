@@ -1,4 +1,4 @@
-import { nullableText, text } from '@/api/envelope'
+import { counter, integer, nullableText, text } from '@/api/envelope'
 
 export interface CustomerRow {
   id: string
@@ -63,6 +63,7 @@ export interface MemberRow {
   id: string
   name: string
   email: string | null
+  roles: readonly string[]
 }
 
 export function toCustomerRow(record: Record<string, unknown>): CustomerRow {
@@ -133,9 +134,172 @@ export function toNotificationRow(record: Record<string, unknown>): Notification
 }
 
 export function toMemberRow(record: Record<string, unknown>): MemberRow {
+  const roles = Array.isArray(record.roles)
+    ? record.roles
+        .map((entry) => (typeof entry === 'object' && entry !== null ? text((entry as Record<string, unknown>).name) : text(entry)))
+        .filter((name) => name.length > 0)
+    : []
   return {
     id: text(record.id),
     name: text(record.name),
     email: nullableText(record.email),
+    roles,
+  }
+}
+
+export interface CustomerConsent {
+  channel: string
+  status: string
+  updatedAt: string | null
+}
+
+export interface CustomerGroupRef {
+  id: string
+  name: string
+}
+
+export interface CustomerConversationRef {
+  id: string
+  status: string
+  channel: string
+  lastMessageAt: string | null
+}
+
+export interface CustomerDetail extends CustomerRow {
+  notes: string | null
+  consents: readonly CustomerConsent[]
+  groups: readonly CustomerGroupRef[]
+  conversations: readonly CustomerConversationRef[]
+}
+
+export function toCustomerDetail(record: Record<string, unknown>): CustomerDetail {
+  const list = (key: string): readonly Record<string, unknown>[] =>
+    Array.isArray(record[key])
+      ? (record[key] as unknown[]).filter(
+          (entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null,
+        )
+      : []
+  return {
+    ...toCustomerRow(record),
+    notes: nullableText(record.notes),
+    consents: list('consents').map((entry) => ({
+      channel: text(entry.channel),
+      status: text(entry.status),
+      updatedAt: nullableText(entry.updated_at),
+    })),
+    groups: list('groups').map((entry) => ({ id: text(entry.id), name: text(entry.name) })),
+    conversations: list('conversations').map((entry) => ({
+      id: text(entry.id),
+      status: text(entry.status),
+      channel: text(entry.channel),
+      lastMessageAt: nullableText(entry.last_message_at),
+    })),
+  }
+}
+
+export interface OrderLine {
+  id: string
+  name: string
+  quantity: number
+  unitPrice: string
+  lineTotal: string
+}
+
+export interface OrderDetail extends OrderRow {
+  customerId: string | null
+  notes: string | null
+  items: readonly OrderLine[]
+}
+
+export function toOrderDetail(record: Record<string, unknown>): OrderDetail {
+  const items = Array.isArray(record.items)
+    ? (record.items as unknown[])
+        .filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
+        .map((entry) => ({
+          id: text(entry.id),
+          name: text(entry.name),
+          quantity: integer(entry.quantity) ?? 0,
+          unitPrice: text(entry.unit_price),
+          lineTotal: text(entry.line_total),
+        }))
+    : []
+  return {
+    ...toOrderRow(record),
+    customerId: nullableText(record.customer_id),
+    notes: nullableText(record.notes),
+    items,
+  }
+}
+
+export interface NotificationDetail extends NotificationRow {
+  body: string | null
+  campaignId: string | null
+  deliveriesCount: number
+}
+
+export function toNotificationDetail(record: Record<string, unknown>): NotificationDetail {
+  return {
+    ...toNotificationRow(record),
+    body: nullableText(record.body),
+    campaignId: nullableText(record.campaign_id),
+    deliveriesCount: counter(record.deliveries_count),
+  }
+}
+
+export interface StaffActivity {
+  userId: string
+  name: string
+  conversations: number
+  closed: number
+}
+
+export interface StoreSummary {
+  rangeFrom: string | null
+  rangeTo: string | null
+  generatedAt: string | null
+  customers: number
+  customersActive: number
+  conversations: number
+  openNow: number
+  messages: number
+  orders: number
+  notifications: number
+  averageFirstResponseSeconds: number | null
+  staff: readonly StaffActivity[]
+}
+
+/**
+ * Reads the store summary exactly as `StoreReportsController::summary` shapes it. Missing
+ * sections become zero so a partial rollout still renders; nothing is inferred.
+ */
+export function toStoreSummary(record: Record<string, unknown>): StoreSummary {
+  const sections = typeof record.sections === 'object' && record.sections !== null ? (record.sections as Record<string, unknown>) : {}
+  const section = (key: string): Record<string, unknown> =>
+    typeof sections[key] === 'object' && sections[key] !== null ? (sections[key] as Record<string, unknown>) : {}
+  const range = typeof record.range === 'object' && record.range !== null ? (record.range as Record<string, unknown>) : {}
+  const service = typeof record.service === 'object' && record.service !== null ? (record.service as Record<string, unknown>) : {}
+  const staff = Array.isArray(record.staff)
+    ? (record.staff as unknown[])
+        .filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
+        .map((entry) => ({
+          userId: text(entry.user_id),
+          name: text(entry.name),
+          conversations: counter(entry.conversations),
+          closed: counter(entry.closed),
+        }))
+    : []
+  return {
+    rangeFrom: nullableText(range.from),
+    rangeTo: nullableText(range.to),
+    generatedAt: nullableText(record.generated_at),
+    customers: counter(section('customers').count),
+    customersActive: counter(section('customers').active_now),
+    conversations: counter(section('conversations').count),
+    openNow: counter(section('conversations').open_now),
+    messages: counter(section('messages').count),
+    orders: counter(section('orders').count),
+    notifications: counter(section('notifications').count),
+    averageFirstResponseSeconds: integer(service.average_first_response_seconds),
+    staff,
   }
 }

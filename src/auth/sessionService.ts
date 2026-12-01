@@ -37,6 +37,8 @@ function isUnauthorized(error: unknown): boolean {
  * pretending a restart will keep it.
  */
 export class SessionService implements SessionGateway {
+  private restoreInFlight: Promise<EstablishedSession | null> | null = null
+
   constructor(
     private readonly auth: AuthService,
     private readonly vault: SessionVault,
@@ -50,7 +52,23 @@ export class SessionService implements SessionGateway {
     return { grants, accessExpiresAt: expiryFrom(login.accessExpiresAt), persisted }
   }
 
-  async restore(): Promise<EstablishedSession | null> {
+  /**
+   * Restores the session, collapsing concurrent calls into one.
+   *
+   * The refresh token rotates on every use, so two parallel restores would make the second
+   * request present an already spent token (and the backend would revoke the family). Callers
+   * therefore share a single in-flight attempt.
+   */
+  restore(): Promise<EstablishedSession | null> {
+    if (this.restoreInFlight === null) {
+      this.restoreInFlight = this.performRestore().finally(() => {
+        this.restoreInFlight = null
+      })
+    }
+    return this.restoreInFlight
+  }
+
+  private async performRestore(): Promise<EstablishedSession | null> {
     const refreshToken = await this.readStored()
     if (refreshToken === null) return null
 

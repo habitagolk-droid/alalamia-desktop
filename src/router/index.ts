@@ -10,6 +10,8 @@ import OrdersPage from '@/modules/orders/OrdersPage.vue'
 import ProductsPage from '@/modules/products/ProductsPage.vue'
 import CustomersPage from '@/modules/customers/CustomersPage.vue'
 import ConversationsPage from '@/modules/conversations/ConversationsPage.vue'
+import TeamPage from '@/modules/team/TeamPage.vue'
+import StoresPage from '@/modules/stores/StoresPage.vue'
 import MarketingPage from '@/modules/marketing/MarketingPage.vue'
 import ReportsPage from '@/modules/reports/ReportsPage.vue'
 import SettingsPage from '@/modules/settings/SettingsPage.vue'
@@ -59,6 +61,18 @@ export const routes: readonly RouteRecordRaw[] = [
     name: 'conversations',
     component: ConversationsPage,
     meta: { titleKey: 'page.conversations.title', moduleKey: 'conversations', availability: 'available', permission: 'conversations.read' },
+  },
+  {
+    path: '/team',
+    name: 'team',
+    component: TeamPage,
+    meta: { titleKey: 'page.team.title', moduleKey: 'team', availability: 'available', permission: 'members.read' },
+  },
+  {
+    path: '/stores',
+    name: 'stores',
+    component: StoresPage,
+    meta: { titleKey: 'page.stores.title', moduleKey: 'stores', availability: 'available' },
   },
   {
     path: '/marketing',

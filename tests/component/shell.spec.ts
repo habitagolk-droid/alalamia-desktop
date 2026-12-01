@@ -31,6 +31,8 @@ describe('ERP shell', () => {
       'المنتجات',
       'العملاء',
       'المحادثات',
+      'الموظفون',
+      'المتاجر',
       'الإشعارات والحملات',
       'التقارير',
       'الإعدادات',
@@ -45,7 +47,7 @@ describe('ERP shell', () => {
     const labelCount = (): number => wrapper!.findAll('[data-testid="nav-label"]').length
 
     expect(sidebar().attributes('data-collapsed')).toBe('false')
-    expect(labelCount()).toBe(8)
+    expect(labelCount()).toBe(10)
 
     await wrapper.get('[data-testid="sidebar-toggle"]').trigger('click')
     await flushPromises()
@@ -57,7 +59,7 @@ describe('ERP shell', () => {
     await flushPromises()
 
     expect(sidebar().attributes('data-collapsed')).toBe('false')
-    expect(labelCount()).toBe(8)
+    expect(labelCount()).toBe(10)
   })
 
   it('shows an honest connection state in the topbar', async () => {

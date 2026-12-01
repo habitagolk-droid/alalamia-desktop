@@ -11,4 +11,11 @@ export class NotificationsService extends DomainService {
   list<T = unknown>(storeId: string, options: CallOptions = {}): Promise<T> {
     return this.call<T>('notifications.list', { ...options, pathParams: { store: storeId } })
   }
+
+  detail<T = unknown>(storeId: string, notificationId: string, options: CallOptions = {}): Promise<T> {
+    return this.call<T>('notifications.detail', {
+      ...options,
+      pathParams: { store: storeId, notification: notificationId },
+    })
+  }
 }

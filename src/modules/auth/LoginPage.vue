@@ -10,8 +10,12 @@ import { apiEnv } from '@/api'
 import { ApiError } from '@/api/errors'
 import { useSessionStore } from '@/stores/session'
 
-/** `configured` is overridable so the form can be exercised without a live base URL. */
-const props = defineProps<{ configured?: boolean }>()
+/**
+ * `configured` is overridable so the form can be exercised without a live base URL. The explicit
+ * `undefined` default matters: Vue casts an absent Boolean prop to `false`, which would otherwise
+ * disable sign-in in every real build that does not pass the prop.
+ */
+const props = withDefaults(defineProps<{ configured?: boolean | undefined }>(), { configured: undefined })
 
 const { t } = useI18n()
 const route = useRoute()

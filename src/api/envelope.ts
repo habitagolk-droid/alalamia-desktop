@@ -68,3 +68,13 @@ export function text(value: unknown): string {
 export function nullableText(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null
 }
+
+/** Integer field where a missing/malformed value means "the backend did not report it". */
+export function integer(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.trunc(value) : null
+}
+
+/** Counter field, defaulting to zero only when the key is absent from a well-formed object. */
+export function counter(value: unknown): number {
+  return integer(value) ?? 0
+}

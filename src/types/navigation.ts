@@ -6,6 +6,8 @@ export type ModuleKey =
   | 'products'
   | 'customers'
   | 'conversations'
+  | 'team'
+  | 'stores'
   | 'marketing'
   | 'reports'
   | 'settings'

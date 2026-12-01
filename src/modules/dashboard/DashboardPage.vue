@@ -6,6 +6,7 @@ import Tag from 'primevue/tag'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SessionStatusCard from '@/modules/dashboard/SessionStatusCard.vue'
+import StoreMetricsCard from '@/modules/dashboard/StoreMetricsCard.vue'
 import { useI18n } from '@/composables/useI18n'
 import { useConnectionState } from '@/composables/useConnectionState'
 import { useAppMetadataQuery } from '@/queries/appMetadata'
@@ -41,6 +42,8 @@ const baseUrlLabel = computed(() =>
       :title="t('page.dashboard.title')"
       :description="t('page.dashboard.description')"
     />
+
+    <StoreMetricsCard />
 
     <div class="grid gap-4 lg:grid-cols-2">
       <Card data-testid="identity-card">
