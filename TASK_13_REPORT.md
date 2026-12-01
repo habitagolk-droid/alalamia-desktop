@@ -93,6 +93,7 @@
   - Rust (fmt + clippy + test) ✅
   - Windows MSI build ✅
 - أثر MSI: `alalamia-desktop-msi` — **3,893,911 بايت** (Windows x64، `msi`).
+- التشغيل النهائي على `6225db9` (بعد تقرير المهمة): [46644210872](https://github.com/habitagolk-droid/alalamia-desktop/actions/runs/46644210872) — **success** للوظائف الثلاث، أثر MSI 3,893,904 بايت.
 
 ## 5. ملاحظات تشغيلية
 
