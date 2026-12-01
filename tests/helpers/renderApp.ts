@@ -6,6 +6,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, type Router } from 'vue-router'
 import type { Plugin } from 'vue'
 import App from '@/App.vue'
+import { useAppLifecycleStore } from '@/app/lifecycle'
 import { createAppRouter } from '@/router'
 import { seedSession } from './session'
 
@@ -20,6 +21,8 @@ export interface RenderOptions {
    * sidebar is permission-filtered, so shell-level specs must seed one to see the modules.
    */
   session?: boolean | readonly string[]
+  /** Persisted backend URL, so specs can exercise the configured/verified states. */
+  apiBaseUrl?: string
 }
 
 export async function renderApp(initialPath = '/', options: RenderOptions = {}): Promise<RenderResult> {
@@ -32,6 +35,10 @@ export async function renderApp(initialPath = '/', options: RenderOptions = {}):
   await router.isReady()
 
   const pinia = createPinia()
+  if (options.apiBaseUrl !== undefined) {
+    const lifecycle = useAppLifecycleStore(pinia)
+    lifecycle.settings = { ...lifecycle.settings, apiBaseUrl: options.apiBaseUrl }
+  }
   if (options.session !== undefined && options.session !== false) {
     seedSession(pinia, Array.isArray(options.session) ? options.session : undefined)
   }

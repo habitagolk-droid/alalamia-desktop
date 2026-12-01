@@ -7,6 +7,7 @@ import SimpleTable, { type TableColumn } from '@/components/data/SimpleTable.vue
 import { parseListEnvelope } from '@/api/envelope'
 import { useI18n } from '@/composables/useI18n'
 import { toProductRow } from '@/modules/shared/models'
+import { STORE_INTEGRATION_UNAVAILABLE } from '@/resources/types'
 import { useSessionStore } from '@/stores/session'
 import { createProductionProductsReader, useProductsResource, type ProductsReader } from './useProductsResource'
 
@@ -37,6 +38,12 @@ const columns: readonly TableColumn[] = [
   { key: 'price', labelKey: 'products.column.price', ltr: true },
   { key: 'status', labelKey: 'products.column.status' },
 ]
+
+// The backend answers 404 store_integration_unavailable until the store is linked. Naming that
+// state beats reporting it as an unreachable server.
+const notLinked = computed(
+  () => state.value.failure?.code === STORE_INTEGRATION_UNAVAILABLE,
+)
 </script>
 
 <template>
@@ -59,6 +66,8 @@ const columns: readonly TableColumn[] = [
       :status="status"
       :failure="state.failure"
       :empty-description="t('empty.products')"
+      :blocked-title-key="notLinked ? 'products.integration.unavailable.title' : 'data.state.blocked.title'"
+      :blocked-body-key="notLinked ? 'products.integration.unavailable' : 'data.state.blocked.body'"
       @retry="refresh()"
     >
       <SimpleTable :columns="columns" :rows="rows" test-id="products-table" />

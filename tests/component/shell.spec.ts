@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
+import { ar } from '@/locales/ar'
 import { renderApp } from '../helpers/renderApp'
 
 let wrapper: VueWrapper | undefined
@@ -61,6 +62,13 @@ describe('ERP shell', () => {
 
     expect(sidebar().attributes('data-collapsed')).toBe('false')
     expect(labelCount()).toBe(10)
+  })
+
+  it('reports a verified connection once a session is streaming real data', async () => {
+    const rendered = await renderApp('/', { session: true, apiBaseUrl: 'http://127.0.0.1:8081/api' })
+    wrapper = rendered.wrapper
+
+    expect(wrapper.get('[data-testid="connection-badge"]').text()).toBe(ar['connection.verified'])
   })
 
   it('shows an honest connection state in the topbar', async () => {

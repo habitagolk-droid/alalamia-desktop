@@ -101,6 +101,25 @@ describe.each([
   })
 })
 
+describe('products without a store connector', () => {
+  it('names the documented backend state instead of claiming the server is unreachable', async () => {
+    await mountModule(ProductsPage, {
+      list: async () => {
+        throw new ApiError({
+          kind: 'http',
+          status: 404,
+          message: 'Http 404',
+          details: { errorCode: 'store_integration_unavailable' },
+        })
+      },
+    } as unknown as Reader)
+
+    await vi.waitFor(() => expect(wrapper?.find('[data-testid="resource-blocked"]').exists()).toBe(true))
+    expect(wrapper?.text()).toContain(ar['products.integration.unavailable'])
+    expect(wrapper?.find('[data-testid="resource-error"]').exists()).toBe(false)
+  })
+})
+
 describe('cross-module isolation', () => {
   it('never reuses one module response for another module', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
