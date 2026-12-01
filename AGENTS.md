@@ -94,6 +94,23 @@ MSI output: `src-tauri/target/release/bundle/msi/*.msi` (ar-SA + en-US).
 - Tests: `tests/unit`, `tests/component`, helpers in `tests/helpers/renderApp.ts`, setup in `tests/setup.ts`.
 - Tauri commands: `src-tauri/src/app.rs` (`app_metadata`) and `src-tauri/src/vault.rs` (credential store), registered in `lib.rs`.
 
+## Platform control plane (devices + audit)
+
+- Modules `devices` and `audit` live under `src/modules/devices` / `src/modules/audit`, are
+  registered in the `platform` navigation group, and read through `src/services/platform.ts`
+  (`/v1/management/devices`, `/v1/management/devices/{id}`, `.../state`, `/v1/management/audit-events`).
+- These routes are **management-channel** surfaces: `platform.*` grants are issued only by
+  `POST /v1/auth/management/login`. The business channel (`POST /v1/auth/login`) never returns them,
+  even when the user holds a platform role assignment. Verify them with
+  `LIVE_PLATFORM_EMAIL` / `LIVE_PLATFORM_PASSWORD` (or a pre-issued `LIVE_PLATFORM_TOKEN`) in
+  `tests/live/backend.spec.ts`.
+- Consequence: a platform operator has no stores, and `LoginPage` rejects a session with zero stores
+  (`auth.error.storeMissing`). Until the shell gains a management-channel session path plus a
+  store-optional shell, the platform modules are unreachable in the UI; they are covered by unit and
+  component tests only.
+- The management login is throttled at 6 requests/minute and every retry re-arms the window, so a
+  throttled retry must wait longer than the window (61s) instead of looping.
+
 ## Reports
 
 Task reports live at repo root: `TASK_N_REPORT.md`. They must state what was actually implemented, files changed, APIs used with sources, test results, what was not done, blockers, commit SHA, and CI status. Never mark an unverified feature complete.

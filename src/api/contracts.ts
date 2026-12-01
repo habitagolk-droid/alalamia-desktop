@@ -30,6 +30,10 @@ export type DataContractKey =
   | 'conversations.reopen'
   | 'reports.summary'
   | 'integrations.status'
+  | 'devices.list'
+  | 'devices.detail'
+  | 'devices.transition'
+  | 'audit.list'
 
 export type ContractKey = DataContractKey | AuthOperation
 
@@ -44,6 +48,7 @@ export interface EndpointContract {
 export type ContractRegistry = Readonly<Partial<Record<ContractKey, EndpointContract>>>
 
 const STORE = '/v1/business/stores/{store}'
+const MANAGEMENT = '/v1/management'
 
 const BUSINESS_CONTRACTS: ContractRegistry = Object.freeze({
   'stores.list': {
@@ -138,8 +143,36 @@ const BUSINESS_CONTRACTS: ContractRegistry = Object.freeze({
   },
 })
 
+/**
+ * Platform control-plane routes. These are not store-scoped: they answer to the
+ * `platform.*` grants a Master Admin holds and to nothing else.
+ */
+const MANAGEMENT_CONTRACTS: ContractRegistry = Object.freeze({
+  'devices.list': {
+    method: 'GET',
+    path: `${MANAGEMENT}/devices`,
+    source: 'ManagementDeviceController::index: GET v1/management/devices',
+  },
+  'devices.detail': {
+    method: 'GET',
+    path: `${MANAGEMENT}/devices/{device}`,
+    source: 'ManagementDeviceController::show: GET v1/management/devices/{device}',
+  },
+  'devices.transition': {
+    method: 'POST',
+    path: `${MANAGEMENT}/devices/{device}/state`,
+    source: 'ManagementDeviceController::transition: POST v1/management/devices/{device}/state',
+  },
+  'audit.list': {
+    method: 'GET',
+    path: `${MANAGEMENT}/audit-events`,
+    source: 'ManagementAuditEventController::index: GET v1/management/audit-events',
+  },
+})
+
 export const VERIFIED_CONTRACTS: ContractRegistry = Object.freeze({
   ...BUSINESS_CONTRACTS,
+  ...MANAGEMENT_CONTRACTS,
   ...AUTH_CONTRACTS,
 })
 

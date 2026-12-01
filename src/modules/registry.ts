@@ -39,6 +39,8 @@ const page = {
   team: () => import('@/modules/team/TeamPage.vue'),
   marketing: () => import('@/modules/marketing/MarketingPage.vue'),
   reports: () => import('@/modules/reports/ReportsPage.vue'),
+  devices: () => import('@/modules/devices/DevicesPage.vue'),
+  audit: () => import('@/modules/audit/AuditPage.vue'),
   settings: () => import('@/modules/settings/SettingsPage.vue'),
 } as const
 
@@ -190,6 +192,36 @@ export const MODULES: readonly ModuleDefinition[] = [
     component: page.reports,
   },
   {
+    key: 'devices',
+    routeName: 'devices',
+    path: '/devices',
+    labelKey: 'nav.devices',
+    descriptionKey: 'module.devices.description',
+    icon: 'pi pi-desktop',
+    group: 'platform',
+    permission: 'platform.devices.read',
+    support: 'supported',
+    backendRoutes: [
+      'GET /v1/management/devices',
+      'GET /v1/management/devices/{device}',
+      'POST /v1/management/devices/{device}/state',
+    ],
+    component: page.devices,
+  },
+  {
+    key: 'audit',
+    routeName: 'audit',
+    path: '/audit',
+    labelKey: 'nav.audit',
+    descriptionKey: 'module.audit.description',
+    icon: 'pi pi-history',
+    group: 'platform',
+    permission: 'platform.audit.read',
+    support: 'supported',
+    backendRoutes: ['GET /v1/management/audit-events'],
+    component: page.audit,
+  },
+  {
     key: 'settings',
     routeName: 'settings',
     path: '/settings',
@@ -241,10 +273,11 @@ export interface NavigationGroupView {
 const GROUP_LABELS: Readonly<Record<NavigationGroupKey, MessageKey>> = {
   operations: 'nav.group.operations',
   growth: 'nav.group.growth',
+  platform: 'nav.group.platform',
   system: 'nav.group.system',
 }
 
-const GROUP_ORDER: readonly NavigationGroupKey[] = ['operations', 'growth', 'system']
+const GROUP_ORDER: readonly NavigationGroupKey[] = ['operations', 'growth', 'platform', 'system']
 
 /** Groups that end up empty are dropped, so the sidebar never shows a heading with no items. */
 export function buildNavigation(access: ModuleAccess): NavigationGroupView[] {

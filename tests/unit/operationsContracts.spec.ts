@@ -133,7 +133,9 @@ describe('operations readiness summary', () => {
   it('uses contractsReady only when every requested module is complete', () => {
     const blocked = summariseReadiness(getAllReadiness(['reports', 'devices']))
     expect(blocked.contractsReady).toBe(false)
-    expect(blocked.percent).toBe(0)
+    expect(blocked.registered).toBeLessThan(blocked.total)
+    expect(blocked.percent).toBeGreaterThan(0)
+    expect(blocked.percent).toBeLessThan(100)
 
     const complete: Partial<Record<ContractKey, EndpointContract>> = {}
     for (const requirement of MODULE_REQUIREMENTS.reports) {

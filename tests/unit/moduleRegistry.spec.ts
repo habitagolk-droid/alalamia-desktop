@@ -32,7 +32,7 @@ describe('module registry', () => {
     expect(new Set(MODULES.map((module) => module.path)).size).toBe(MODULES.length)
   })
 
-  it('covers the ten modules the product claims', () => {
+  it('covers the twelve modules the product claims', () => {
     expect(MODULES.map((module) => module.key)).toEqual([
       'dashboard',
       'conversations',
@@ -43,8 +43,19 @@ describe('module registry', () => {
       'team',
       'marketing',
       'reports',
+      'devices',
+      'audit',
       'settings',
     ])
+  })
+
+  it('gates the platform modules behind their platform permissions', () => {
+    expect(moduleByKey('devices').permission).toBe('platform.devices.read')
+    expect(moduleByKey('audit').permission).toBe('platform.audit.read')
+    expect(isModuleVisible(moduleByKey('devices'), GRANTS)).toBe(false)
+    expect(
+      isModuleVisible(moduleByKey('devices'), { can: (permission) => permission === 'platform.devices.read' }),
+    ).toBe(true)
   })
 
   it('keeps dashboard and settings reachable for every authenticated session', () => {
@@ -61,7 +72,7 @@ describe('module registry', () => {
     expect(empty[0]?.items.map((module) => module.key)).toEqual(['dashboard', 'stores'])
 
     const full = buildNavigation(FULL_ACCESS)
-    expect(full.map((group) => group.key)).toEqual(['operations', 'growth', 'system'])
+    expect(full.map((group) => group.key)).toEqual(['operations', 'growth', 'platform', 'system'])
     expect(full.flatMap((group) => group.items).length).toBe(MODULES.length)
   })
 

@@ -5,10 +5,11 @@ import type { MessageKey } from '@/locales'
 const GROUP_LABELS: Readonly<Record<NavigationGroupKey, MessageKey>> = {
   operations: 'nav.group.operations',
   growth: 'nav.group.growth',
+  platform: 'nav.group.platform',
   system: 'nav.group.system',
 }
 
-const GROUP_ORDER: readonly NavigationGroupKey[] = ['operations', 'growth', 'system']
+const GROUP_ORDER: readonly NavigationGroupKey[] = ['operations', 'growth', 'platform', 'system']
 
 /**
  * Static view of every registered module. The shell renders a permission-filtered view

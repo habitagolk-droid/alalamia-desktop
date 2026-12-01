@@ -33,6 +33,19 @@ describe('route metadata invariants', () => {
       'reports.read',
       'segments.manage',
       'segments.read',
+      'platform.tenants.read',
+      'platform.tenants.manage',
+      'platform.stores.read',
+      'platform.stores.manage',
+      'platform.users.read',
+      'platform.devices.read',
+      'platform.devices.manage',
+      'platform.audit.read',
+      'platform.settings.manage',
+      'platform.ai.read',
+      'platform.ai.manage',
+      'platform.reports.read',
+      'platform.ops.read',
     ])
     const declared = appRoutes
       .map((route) => route.meta.permission)

@@ -89,6 +89,8 @@ const ar = {
   'op.roles.list': 'قائمة الأدوار',
 
   'op.devices.list': 'قائمة الأجهزة',
+  'op.devices.detail': 'تفاصيل الجهاز',
+  'op.devices.transition': 'تغيير حالة الجهاز',
   'op.devices.register': 'تسجيل جهاز',
   'op.devices.authorize': 'تفويض جهاز',
   'op.devices.revoke': 'تعطيل جهاز',
@@ -190,6 +192,8 @@ const en: Record<OperationsMessageKey, string> = {
   'op.roles.list': 'Role list',
 
   'op.devices.list': 'Device list',
+  'op.devices.detail': 'Device detail',
+  'op.devices.transition': 'Change device state',
   'op.devices.register': 'Register device',
   'op.devices.authorize': 'Authorize device',
   'op.devices.revoke': 'Revoke device',

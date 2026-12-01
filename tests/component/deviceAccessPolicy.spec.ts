@@ -22,7 +22,8 @@ describe('device access policy', () => {
     expect(card.text()).toContain(ar['device.policy.title'])
     expect(card.text()).toContain(ar['device.policy.body'])
     expect(wrapper.get('[data-testid="device-policy-state"]').text()).toBe(ar['readiness.blocked'])
-    expect(wrapper.get('[data-testid="device-policy-blocked"]').text()).toContain('4')
+    // Listing, detail and state changes are registered; device registration has no screen yet.
+    expect(wrapper.get('[data-testid="device-policy-blocked"]').text()).toContain('1')
 
     for (const action of DOCUMENTED_DEVICE_ACTIONS) {
       expect(wrapper.find(`[data-testid="device-action-${action}"]`).exists()).toBe(true)

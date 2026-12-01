@@ -61,13 +61,14 @@ export const MODULE_REQUIREMENTS: Readonly<
   ],
   devices: [
     { operation: 'devices.list', labelKey: 'op.devices.list', required: true },
+    { operation: 'devices.detail', labelKey: 'op.devices.detail', required: true },
+    { operation: 'devices.transition', labelKey: 'op.devices.transition', required: true },
+    // Registration belongs to tenant onboarding and has no desktop screen yet.
     { operation: 'devices.register', labelKey: 'op.devices.register', required: true },
-    { operation: 'devices.authorize', labelKey: 'op.devices.authorize', required: true },
-    { operation: 'devices.revoke', labelKey: 'op.devices.revoke', required: true },
   ],
   security: [
     { operation: 'integrations.status', labelKey: 'op.integrations.status', required: true },
-    { operation: 'audit.events', labelKey: 'op.audit.events', required: true },
+    { operation: 'audit.list', labelKey: 'op.audit.events', required: true },
   ],
 }
 

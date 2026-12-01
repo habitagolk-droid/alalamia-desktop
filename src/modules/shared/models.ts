@@ -303,3 +303,82 @@ export function toStoreSummary(record: Record<string, unknown>): StoreSummary {
     staff,
   }
 }
+
+export interface DeviceRow {
+  id: string
+  displayName: string
+  status: string
+  tenantId: string
+  applications: number
+  createdAt: string | null
+}
+
+export interface DeviceDetail {
+  id: string
+  displayName: string
+  status: string
+  tenantId: string
+  applications: readonly { key: string; platform: string; architecture: string; status: string }[]
+  authorizations: readonly { id: string; status: string; expiresAt: string | null }[]
+}
+
+export interface AuditRow {
+  id: string
+  sequence: number
+  action: string
+  outcome: string
+  actor: string
+  scope: string
+  createdAt: string | null
+}
+
+export function toDeviceRow(record: Record<string, unknown>): DeviceRow {
+  const applications = Array.isArray(record.applications) ? record.applications : []
+  return {
+    id: text(record.id),
+    displayName: text(record.display_name),
+    status: text(record.status),
+    tenantId: text(record.tenant_id),
+    applications: applications.length,
+    createdAt: nullableText(record.created_at),
+  }
+}
+
+export function toDeviceDetail(record: Record<string, unknown>): DeviceDetail {
+  const applications = Array.isArray(record.applications) ? record.applications : []
+  const authorizations = Array.isArray(record.authorizations) ? record.authorizations : []
+  const asRecord = (entry: unknown): Record<string, unknown> =>
+    typeof entry === 'object' && entry !== null ? (entry as Record<string, unknown>) : {}
+
+  return {
+    id: text(record.id),
+    displayName: text(record.display_name),
+    status: text(record.status),
+    tenantId: text(record.tenant_id),
+    applications: applications.map(asRecord).map((application) => ({
+      key: text(application.application_key),
+      platform: text(application.platform),
+      architecture: text(application.architecture),
+      status: text(application.status),
+    })),
+    authorizations: authorizations.map(asRecord).map((authorization) => ({
+      id: text(authorization.id),
+      status: text(authorization.status),
+      expiresAt: nullableText(authorization.expires_at),
+    })),
+  }
+}
+
+export function toAuditRow(record: Record<string, unknown>): AuditRow {
+  const actorType = text(record.actor_type)
+  const actorId = nullableText(record.actor_id)
+  return {
+    id: text(record.id),
+    sequence: integer(record.sequence) ?? 0,
+    action: text(record.action),
+    outcome: text(record.outcome),
+    actor: actorId === null ? actorType : `${actorType}:${actorId}`,
+    scope: `${text(record.scope_type)}:${text(record.scope_key)}`,
+    createdAt: nullableText(record.created_at),
+  }
+}
